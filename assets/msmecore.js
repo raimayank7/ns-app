@@ -10,7 +10,11 @@
 (function (G) {
   'use strict';
   var B = (typeof require === 'function' && typeof module !== 'undefined') ? require('./books.js') : G.NSBooks;
-  var num = B.num, r2 = B.r2, key = B.key;
+  /* without books.js (audit. loads only this file for the MSME 45-day check, byof3-msme43bh) the time-limit helpers still work;
+     payables / yearEnd / limits need NSBooks */
+  var num = B ? B.num : function (v) { var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; },
+    r2 = B ? B.r2 : function (n) { return Math.round((+n + Number.EPSILON) * 100) / 100; },
+    key = B ? B.key : function (s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); };
   var AS_OF = '2026-11-17';
   var SIZES = ['micro', 'small', 'medium', 'other', 'unknown'];
 

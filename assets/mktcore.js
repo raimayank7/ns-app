@@ -108,14 +108,15 @@
     var h = heads(rows[k.head]), C = col(h), lines = [], skipped = { other: 0, cancel: 0, empty: 0 }, myG = s(opt.gstin).toUpperCase(), myS = s(opt.state) || (myG ? myG.slice(0, 2) : '');
     function get(r, name) { var i = typeof name === 'number' ? name : C(name); return i >= 0 && i != null ? r[i] : ''; }
     function first(r, names) { for (var i = 0; i < names.length; i++) { var v = get(r, names[i]); if (s(v) !== '') return v; } return ''; }
-    rows.slice(k.head + 1).forEach(function (r) {
+    var why = opt.why || null;   /* byof2-marketplace: optional list of { row, why } for rows left out (row = 1-based row in the sheet) */
+    rows.slice(k.head + 1).forEach(function (r, ri) {
       if (!r || !r.some(function (c) { return s(c); })) return;
-      var L = { src: k.src };
+      var L = { src: k.src, _r: k.head + 2 + ri }, gin;
       if (k.src === 'amazon') {
         var tt = key(get(r, 'Transaction Type'));
-        if (/cancel/.test(tt)) { skipped.cancel++; return; }
+        if (/cancel/.test(tt)) { skipped.cancel++; if (why) why.push({ row: L._r, why: 'cancel' }); return; }
         var sg = s(get(r, 'Seller Gstin')).toUpperCase();
-        if (myG && sg && sg !== myG) { skipped.other++; return; }
+        if (myG && sg && sg !== myG) { skipped.other++; if (why) why.push({ row: L._r, why: 'other', v: sg }); return; }
         L.ret = /refund|return/.test(tt);
         L.inv = s(L.ret && s(get(r, 'Credit Note No')) ? get(r, 'Credit Note No') : get(r, 'Invoice Number'));
         L.orig = L.ret ? { no: s(get(r, 'Invoice Number')), date: isoDate(get(r, 'Invoice Date')) } : null;
@@ -131,8 +132,8 @@
       } else if (k.src === 'flipkart') {
         var ev = key(get(r, 'Event Type')) + ' ' + key(get(r, 'Event Sub Type'));
         var sgf = s(get(r, 'Seller GSTIN')).toUpperCase();
-        if (myG && sgf && sgf !== myG) { skipped.other++; return; }
-        if (/cancel/.test(ev) && !/return/.test(ev)) { skipped.cancel++; return; }
+        if (myG && sgf && sgf !== myG) { skipped.other++; if (why) why.push({ row: L._r, why: 'other', v: sgf }); return; }
+        if (/cancel/.test(ev) && !/return/.test(ev)) { skipped.cancel++; if (why) why.push({ row: L._r, why: 'cancel' }); return; }
         L.taxable = num(get(r, 'Taxable Value (Final Invoice Amount -Taxes)') || first(r, ['Taxable Value']));
         L.ret = /return/.test(ev) || L.taxable < 0;
         L.inv = s(get(r, 'Buyer Invoice ID')) || s(get(r, 'Order Item ID'));
@@ -161,6 +162,8 @@
         L.hsn = s(get(r, 'hsn_code')); L.qty = Math.abs(num(get(r, 'quantity'))) || 1; L.desc = '';
         L.tcs = 0; L.tcsMissing = true;   /* Meesho's file has no TCS column */
         L.eco = s(get(r, 'eco_tcs_gstin')).toUpperCase();
+        var sgm = s(get(r, 'gstin')).toUpperCase();
+        if (myG && sgm && gstinOk(sgm) && sgm !== myG) { skipped.other++; if (why) why.push({ row: L._r, why: 'other', v: sgm }); return; }
         L.orig = L.ret ? { no: L.order, date: isoDate(get(r, 'order_date')) } : null;
         L.gstin = ''; L.buyer = '';
       } else {   /* other sales register */
@@ -172,8 +175,9 @@
         L.gstin = s(get(r, m.gstin)).toUpperCase(); L.buyer = s(get(r, m.buyer)); L.tcs = 0; L.orig = null; L.order = '';
       }
       ['taxable', 'igst', 'cgst', 'sgst', 'tcs'].forEach(function (f) { L[f] = r2(Math.abs(num(L[f]))); });
-      if (!L.inv || !L.date || !L.taxable) { skipped.empty++; return; }
-      if (!gstinOk(L.gstin)) L.gstin = '';
+      if (!L.inv || !L.date || !L.taxable) { skipped.empty++; if (why) why.push({ row: L._r, why: !L.inv ? 'noinv' : !L.date ? 'nodate' : 'novalue' }); return; }
+      gin = L.gstin;
+      if (!gstinOk(L.gstin)) { if (gin && why) why.push({ row: L._r, why: 'badgstin', v: gin, kept: 1 }); L.gstin = ''; }
       if (L.gstin && !L.pos) L.pos = L.gstin.slice(0, 2);
       lines.push(L);
     });

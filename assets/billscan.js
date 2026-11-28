@@ -204,5 +204,22 @@
   A.scan = function () { if (!dlg) build(); photo = null; pickScreen(); dlg.showModal(); };
   /* a picture handed over (the NSBiz Helper add-on's screen snip): straight to the language choice, Read ready */
   A.scanFile = function (file) { if (!dlg) build(); photo = file; pickScreen(); var go = $('#cap-go', dlg); if (go) go.disabled = !file; dlg.showModal(); };
-  window.NSBillScan = { prepare: prepare, recognize: recognize, ensure: ensureTesseract, ctx: ctx, run: function (file, mode) { return prepare(file).then(function (c) { return ensureTesseract(mode, function () {}).then(function () { return readAll(c, mode, function () {}); }); }); } };
+  /* many bills one after another (byof3-billphotos, purchase.'s "Bills from photos"): one Tesseract worker per language is started once and
+     kept until release(), so the reading model is not loaded again for every bill. Same files, same settings as recognize(). */
+  var KEPT = {}, keptProg = {};
+  function keptWorker(lang) {
+    if (KEPT[lang]) return KEPT[lang];
+    KEPT[lang] = window.Tesseract.createWorker(lang, 1, {
+      workerPath: FILES.worker[0], corePath: JD + 'tesseract.js-core@5.1.1', langPath: LANGPATH[lang],
+      logger: function (m) { if (m && m.status === 'recognizing text' && m.progress != null && keptProg[lang]) keptProg[lang](m.progress); }
+    }).then(function (w) { return w.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1', user_defined_dpi: '300' }).then(function () { return w; }); });
+    KEPT[lang].catch(function () { delete KEPT[lang]; });
+    return KEPT[lang];
+  }
+  function readKept(canvas, mode, onPct) {
+    function one(lang) { return keptWorker(lang).then(function (w) { keptProg[lang] = onPct || null; return w.recognize(canvas); }).then(function (r) { keptProg[lang] = null; return r.data.text; }); }
+    return one('eng').then(function (text) { if (mode !== 'hin') return { text: text, hin: '' }; return one('hin').then(function (h) { return { text: text, hin: h }; }, function () { return { text: text, hin: '' }; }); });
+  }
+  function release() { var k = Object.keys(KEPT); k.forEach(function (l) { var p = KEPT[l]; delete KEPT[l]; p.then(function (w) { return w.terminate(); }).catch(function () {}); }); }
+  window.NSBillScan = { prepare: prepare, recognize: recognize, ensure: ensureTesseract, ctx: ctx, readKept: readKept, release: release, run: function (file, mode) { return prepare(file).then(function (c) { return ensureTesseract(mode, function () {}).then(function () { return readAll(c, mode, function () {}); }); }); } };
 })();
