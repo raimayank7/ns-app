@@ -59,8 +59,9 @@
   .ph-on-list .tools-row .seg .btn{flex:none;min-height:44px;border-radius:22px;padding:0 14px}
   .ph-tb{display:inline-flex;flex:none}
   .ph-tb .ph-ic{width:44px}
-  .rows .ln{display:flex;align-items:center;gap:4px}
-  .rows .ln>span:first-child,.rows .ln>b.amt{display:none}
+  .rows .ln:has(>.ph-r){display:flex;align-items:center;gap:4px}
+  /* only rows that carry the phone row (app.js phRow) swap their text for it; every other list keeps its own text */
+  .rows .ln:has(>.ph-r)>span:first-child,.rows .ln:has(>.ph-r)>b.amt{display:none}
   .rows .ph-r{display:flex;flex:1 1 auto;min-width:0;justify-content:space-between;align-items:flex-start;gap:10px;min-height:44px;cursor:pointer}
   .rows .ph-l,.rows .ph-a{display:flex;flex-direction:column;gap:2px;min-width:0}
   .rows .ph-l b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -71,8 +72,8 @@
   .rows .ph-s.bad{color:var(--bad)}.rows .ph-s.ok{color:var(--ok)}.rows .ph-s.warn{color:var(--soft)}
   .rows .ph-m{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:44px;margin-inline-end:-8px;border:0;background:none;color:var(--soft);cursor:pointer;padding:0}
   .rows .ph-m svg{width:20px;height:20px}
-  .rows li>.acts{display:none;width:100%}
-  .rows li.ph-open>.acts{display:flex}
+  .rows li:has(.ph-r)>.acts{display:none;width:100%}
+  .rows li.ph-open:has(.ph-r)>.acts{display:flex}
   .rows li .acts .btn,.rows li .acts select{min-height:44px}
 
   /* party ledger */
