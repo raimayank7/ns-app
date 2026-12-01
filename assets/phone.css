@@ -139,3 +139,16 @@
   .ph-fy{font-size:.72rem}
 }
 @media print{.ph-x,dialog.ph-sheet{display:none!important}}
+
+/* the App on phones: no long website lists under the screen (owner 1 Dec 2026). Privacy, Terms and the other pages about Nivesh Sahayak,
+   the free line, the copyright and the credit stay. The lists stay in the page for search engines. */
+@media (max-width:860px){
+  html[data-en-only] .ft{margin-top:24px;padding:14px 0 18px}
+  html[data-en-only] .ft .cols{display:block}
+  html[data-en-only] .ft .cols>div:not(:last-child),html[data-en-only] .ft .cols>div:last-child>h4{display:none}
+  html[data-en-only] .ft .cols>div:last-child>ul{display:flex;flex-wrap:wrap;justify-content:center;gap:0 4px}
+  html[data-en-only] .ft .cols li{margin:0}
+  html[data-en-only] .ft .cols li a{display:flex;align-items:center;min-height:44px;padding:0 10px}
+  html[data-en-only] .ft .free-line{margin-top:8px;justify-content:center;text-align:center}
+  html[data-en-only] .ft .base{flex-direction:column;align-items:center;gap:6px;margin-top:12px;text-align:center}
+}

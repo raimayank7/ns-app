@@ -25,5 +25,5 @@ dialog.ap-dlg{width:min(860px,calc(100vw - 16px))}
 .ap-t td{text-align:end;font-weight:700}
 .ap-t .grand th,.ap-t .grand td{font-size:1.05rem}
 .ap-deskbtns{flex-wrap:wrap;gap:8px}
-.ap-dlg .warn,.warn{color:#B45309;font-weight:600}
+.ap-dlg .warn,.warn{color:var(--warn);font-weight:600}
 @media (max-width:520px){.ap-acts{width:100%}.ap-tabs button{padding:0 10px}}

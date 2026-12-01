@@ -319,7 +319,7 @@
         $$('[data-vtlk]', form).forEach(function (x) { x.disabled = false; x.removeAttribute('data-vtlk'); });
         $$('[data-vtlkh]', ft).forEach(function (x) { x.hidden = false; x.removeAttribute('data-vtlkh'); });
         eb.remove();
-        var f = $('input:not([type=hidden]):not([type=checkbox]):not(.vt-find), select', form); if (f) f.focus();
+        var f = !(NS.isTouch && NS.isTouch()) && $('input:not([type=hidden]):not([type=checkbox]):not(.vt-find), select', form); if (f) f.focus();
       });
     }
     put(); setTimeout(put, 300);   /* fields some screens add a moment later */
