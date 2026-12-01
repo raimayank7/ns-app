@@ -41,10 +41,11 @@
     var d = wh(o), W = d[0], H = d[1], pos = addrPos(o), px = function (n) { return n + 'mm'; };
     var snd = o.from && from ? '<div class="e-from" style="left:' + px(o.sx) + ';top:' + px(o.sy) + ';font-size:' + (+o.sfs || 9) + 'pt">' + (o.logo && from.logo ? '<img src="' + esc(from.logo) + '" alt="">' : '') + block(from, { bold: true }, { phone: true }) + '</div>' : '';
     var addr = '<div class="e-to" style="left:' + px(pos[0]) + ';top:' + px(pos[1]) + ';width:' + px(pos[2]) + ';font-size:' + (+o.fs || 13) + 'pt">' + (o.to ? '<div class="e-lbl">To,</div>' : '') + block(to, o, { phone: o.phone }) + '</div>';
-    return '<div class="env' + (o.rot ? ' env-rot' : '') + '" style="width:' + px(W) + ';height:' + px(H) + '">' + snd + addr + '</div>';
+    return '<div class="env' + (o.rot ? ' env-rot' : '') + '" style="width:' + px(W) + ';height:' + px(H) + '">' + snd + addr + NS.creditLine('e-cl') + '</div>';
   }
   var CSS = '.env{position:relative;box-sizing:border-box;overflow:hidden;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;line-height:1.3}' +
-    '.env .e-from,.env .e-to{position:absolute}.env .e-from img{max-height:12mm;max-width:40mm;display:block;margin-bottom:1mm}.env .b{font-weight:700}.env .e-lbl{margin-bottom:.5mm}';
+    '.env .e-from,.env .e-to{position:absolute}.env .e-from img{max-height:12mm;max-width:40mm;display:block;margin-bottom:1mm}.env .b{font-weight:700}.env .e-lbl{margin-bottom:.5mm}' + NS.creditCss +
+    '.env .e-cl{position:absolute;right:4mm;bottom:2.5mm;margin:0;font-size:6.5pt;justify-content:flex-end}';
   function pageHtml(o, items, from) {
     var d = wh(o), W = d[0], H = d[1], pw = o.rot ? H : W, ph = o.rot ? W : H;
     var body = items.map(function (to) { return '<div class="pg">' + envHtml(o, to, from) + '</div>'; }).join('');
@@ -90,7 +91,7 @@
       '<div data-evp="typed" hidden><div class="fg"><div class="f"><label for="ev-tn">Name</label><input id="ev-tn" type="text"></div><div class="f wide"><label for="ev-ta">Address (one line per row)</label><textarea id="ev-ta" rows="3"></textarea></div>' +
       '<div class="f"><label for="ev-tc">City</label><input id="ev-tc" type="text"></div><div class="f"><label for="ev-tp">PIN code</label><input id="ev-tp" type="text" inputmode="numeric" maxlength="6"></div></div></div>' +
       '<div class="btns ev-go"><button type="button" class="btn primary" data-evprint data-ic="print"><span data-evlbl>Print envelope</span></button><span class="soft" data-evmsg role="status"></span></div>' +
-      '<p class="soft">Tip: print one on plain paper first and hold it against an envelope to see where the address falls; move it with the millimetre boxes. Envelopes are not documents, so no credit line is printed on them.</p></div>' +
+      '<p class="soft">Tip: print one on plain paper first and hold it against an envelope to see where the address falls; move it with the millimetre boxes. The small NSBiz line prints in the bottom right corner, away from the address.</p></div>' +
       '<div class="card env-pv"><h3 class="ev-h">Picture</h3><div class="ev-stage" data-evstage></div><p class="soft" data-evcap></p></div></div>' +
       (biz ? '' : '<p class="soft">Add your business first to print it as the sender.</p>');
   }
@@ -123,7 +124,7 @@
     function draw() {
       read();
       var stage = $('[data-evstage]', pane), cur = current(), to = cur[0] || { name: 'Party name', addr: 'Address line 1\nAddress line 2', city: 'City', pin: '000000' }, d = wh(o);
-      var scale = Math.min(1, 520 / (d[0] * 3.78)) ; stage.innerHTML = '<style>' + CSS + '.ev-stage .env{border:1px solid #94a3b8;box-shadow:0 2px 8px rgba(0,0,0,.15)}</style><div class="ev-sc" style="width:' + Math.round(d[0] * 3.78 * scale) + 'px;height:' + Math.round(d[1] * 3.78 * scale) + 'px"><div style="zoom:' + scale + '">' + envHtml(Object.assign({}, o, { rot: false }), to, from()) + '</div></div>';
+      var scale = Math.min(1, Math.min(520, Math.max(220, (stage.clientWidth || 520) - 16)) / (d[0] * 3.78)) ; stage.innerHTML = '<style>' + CSS + '.ev-stage .env{border:1px solid #94a3b8;box-shadow:0 2px 8px rgba(0,0,0,.15)}</style><div class="ev-sc" style="width:' + Math.round(d[0] * 3.78 * scale) + 'px;height:' + Math.round(d[1] * 3.78 * scale) + 'px"><div style="zoom:' + scale + '">' + envHtml(Object.assign({}, o, { rot: false }), to, from()) + '</div></div>';
       $('.ev-cust', pane).style.display = o.size === 'custom' ? '' : 'none';
       $('[data-evcap]', pane).textContent = d[0] + ' × ' + d[1] + ' mm' + (o.rot ? ', printed turned a quarter' : '') + (cur[0] ? '' : '. Pick a party to see its address.');
     }

@@ -347,7 +347,7 @@
     var fr = outFr = document.createElement('iframe');
     fr.className = 'vd-out'; fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1; fr.title = '';
     fr.style.cssText = 'position:fixed;left:-12000px;top:0;width:1100px;height:1500px;border:0;opacity:0;pointer-events:none';
-    fr.src = '/do/' + site + '/?open=' + encodeURIComponent(id) + (how === 'print' ? '&print=1' + (cp && cp.length ? '&cp=' + cp.join(',') : '') : '') + (ov && ov.design ? '&dz=' + encodeURIComponent(ov.design) : '') + (ov && ov.paper ? '&pz=' + encodeURIComponent(ov.paper) : '') + (ov && ov.copies ? '&cn=' + ov.copies : '');   /* ov: another design / paper for this one print or PDF (the App's Print box) */
+    fr.src = '/do/' + site + '/?open=' + encodeURIComponent(id) + (how === 'print' ? '&print=1' + (cp && cp.length ? '&cp=' + cp.join(',') : '') : '') + (ov && ov.design ? '&dz=' + encodeURIComponent(ov.design) : '') + (ov && ov.paper ? '&pz=' + encodeURIComponent(ov.paper) : '') + (ov && ov.show ? '&sh=' + NS.showPack(ov.show) : '') + (ov && ov.copies ? '&cn=' + ov.copies : '');   /* ov: another design / paper for this one print or PDF (the App's Print box) */
     document.body.appendChild(fr);
     var gone = function () { setTimeout(function () { if (outFr === fr) outFr = null; fr.remove(); }, 1500); };
     var tries = 0;
@@ -356,10 +356,10 @@
       var o = w && w.NSDocOut;
       if (!(o && o.id() === id)) { if (++tries > 150) { NS.toast(t('vd.fail'), 'bad'); gone(); } else setTimeout(wait, 100); return; }
       if (how === 'print') { w.addEventListener('afterprint', gone); setTimeout(gone, 600000); return; }   /* the maker prints by itself (?print=1) */
-      setTimeout(function () {
+      (o.settled ? o.settled() : Promise.resolve()).then(function () { if (o.redraw) o.redraw(); setTimeout(function () {
         w.NS.makePdf(o.nodes(), o.paper()).then(function (blob) { sharePdf(blob, o.file() + '.pdf', o.title(), o.text(), o.phone()); gone(); },
           function () { NS.toast(t('pdf.fail'), 'bad'); gone(); });
-      }, 400);
+      }, 400); });
     })();
     return true;
   }

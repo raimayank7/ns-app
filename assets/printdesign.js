@@ -80,11 +80,13 @@
   function opts(list, cur) { return list.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === cur ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join(''); }
 
   /* what is saved: one or more kinds of document get this design and paper (new documents only) */
-  function save(rows, design, paper, accent) {
+  function hasShow(r) { return !!r && !r[7]; }   /* the bills and documents of docs.js */
+  function showOf(r) { var c = {}; try { c = NS.vtCfg(cfg(), r[1], r[2], null) || {}; } catch (e) {} return NS.showAll(c.show); }
+  function save(rows, design, paper, accent, show) {
     var biz = A.biz(); if (!biz) { NS.toast('Add your business first', 'warn'); return Promise.resolve(); }
     return NS.cfgEdit(biz, function (V) {
       V.vt = V.vt || {};
-      rows.forEach(function (r) { var c = V.vt[r[4]] = V.vt[r[4]] || {}; c.design = design; if (paper) c.paper = paper; });
+      rows.forEach(function (r) { var c = V.vt[r[4]] = V.vt[r[4]] || {}; if (design) c.design = design; if (paper) c.paper = paper; if (show && hasShow(r)) c.show = show; });
       if (accent) { V.invoice = V.invoice || {}; V.invoice.accent = accent; }
     }, { why: 'print design' }).then(function (F) { Object.assign(A.cfg(), NS.cfgFor(F, biz.id)); });
   }
@@ -92,21 +94,23 @@
   /* ---------- the Print box and the Preview header (vtools.js) ---------- */
   function printBox(d) {
     var r = rowOf(d), cur = current(r), mine = d.design && NS.DESIGNS.indexOf(d.design) >= 0 ? d.design : cur.design, paper = d.paper || cur.paper;
+    var sh = hasShow(r) ? '<details class="pshow-d"><summary>What to print</summary>' + NS.showBoxes(showOf(r)) + '</details>' : '';
     return '<fieldset class="vt-cpf vt-dz"><legend>Design on paper</legend><div class="vt-dzr">' +
       '<label>Design <select data-dz>' + opts(names(), mine) + '</select></label>' +
       '<label>Paper <select data-pz>' + opts(PAPERS, paper) + '</select></label>' +
-      (r[7] === 'acct' ? '' : '<button type="button" class="btn sm" data-dzv data-ic="eye">Preview</button>') + '</div>' +
-      '<label class="vt-cpl"><input type="checkbox" data-dzd> <span>Use this design and paper for my new <b>' + esc(r[3].toLowerCase()) + '</b> from now on</span></label>' +
+      (r[7] === 'acct' ? '' : '<button type="button" class="btn sm" data-dzv data-ic="eye">Preview</button>') + '</div>' + sh +
+      '<label class="vt-cpl"><input type="checkbox" data-dzd> <span>Use this design and paper for my new <b>' + esc(r[3].toLowerCase()) + '</b> from now on' + (sh ? ', and these choices of what to print for all of them' : '') + '</span></label>' +
       '<p class="soft vt-cpn">This bill is not changed. The choice is for this print only, unless you tick the box. Change more in Utilities › Print designs.</p></fieldset>';
   }
   /* reads the box: the design / paper for this one print (A._printOv), and the new default when ticked. peek = only read */
   function readBox(dlg, d, peek) {
-    var dz = $('[data-dz]', dlg), pz = $('[data-pz]', dlg), o = { design: dz ? dz.value : '', paper: pz ? pz.value : '' };
-    if (peek) return o;
+    var dz = $('[data-dz]', dlg), pz = $('[data-pz]', dlg), ps = $('[data-pshow]', dlg), o = { design: dz ? dz.value : '', paper: pz ? pz.value : '' }, sh = ps ? NS.showRead(ps) : null;
+    if (peek) { if (sh) o._show = sh; return o; }
     var own = { design: d.design || current(rowOf(d)).design, paper: d.paper || current(rowOf(d)).paper };
-    A._printOv = (o.design !== own.design || o.paper !== own.paper) ? { design: o.design !== own.design ? o.design : '', paper: o.paper !== own.paper ? o.paper : '' } : null;
+    var shNew = sh && NS.showPack(sh) !== NS.showPack(showOf(rowOf(d)));
+    A._printOv = (o.design !== own.design || o.paper !== own.paper || shNew) ? { design: o.design !== own.design ? o.design : '', paper: o.paper !== own.paper ? o.paper : '', show: shNew ? sh : null } : null;
     var rem = $('[data-dzd]', dlg);
-    if (rem && rem.checked) save([rowOf(d)], o.design, o.paper).then(function () { NS.toast('Saved: new ' + rowOf(d)[3].toLowerCase() + ' will use this design.'); });
+    if (rem && rem.checked) save([rowOf(d)], o.design, o.paper, null, sh).then(function () { NS.toast('Saved: new ' + rowOf(d)[3].toLowerCase() + ' will use this design.'); });
     return o;
   }
   function pickers(d, cur) {
@@ -128,6 +132,8 @@
         ACCENTS.map(function (c) { return '<button type="button" role="radio" class="pd-ac" data-pdac="' + c + '" style="background:' + c + '" aria-label="Colour ' + c + '" aria-checked="false"></button>'; }).join('') + '</div></div>' +
       '</div><div class="btns pd-btns"><button type="button" class="btn primary" data-pdsave data-ic="save"><span data-pdlbl>Use for new documents</span></button>' +
       '<button type="button" class="btn" data-pdall>Use for every kind of document</button></div>' +
+      '<details class="pshow-d" data-pdshow><summary>What to print</summary><div data-pdshb></div><div class="btns"><button type="button" class="btn primary" data-pdshs data-ic="save">Save what to print</button><button type="button" class="btn" data-pdsha>Save for every bill and document</button></div>' +
+      '<p class="soft">These choices are used for old and new documents of this kind, each time one is printed or shared.</p></details>' +
       '<p class="soft pd-st" data-pdst role="status"></p></div>' +
       '<div class="pd-stage"><p class="soft" data-pdwait>Getting the designs ready…</p></div>';
   }
@@ -161,14 +167,18 @@
     var typ = $('#pd-type', pane), pap = $('#pd-paper', pane), st = $('[data-pdst]', pane);
     var inv = (cfg().invoice || {});
     S = { row: DOCS[0], design: 'classic', paper: 'a4', accent: inv.accent || ACCENTS[0], fr: null };
-    function keep(msg) { KEEP = { i: DOCS.indexOf(S.row), design: S.design, paper: S.paper, accent: S.accent, msg: msg != null ? msg : (KEEP && KEEP.msg) || '' }; }
-    function setRow(i, k) { S.row = DOCS[i]; var c = current(S.row); S.design = k ? k.design : c.design; S.paper = k ? k.paper : c.paper; if (k) S.accent = k.accent; typ.value = String(i); pap.innerHTML = opts(papersOf(S.row), S.paper); pap.value = S.paper; $('[data-pdlbl]', pane).textContent = 'Use for new ' + S.row[3].toLowerCase(); mark(); keep(k ? k.msg : ''); st.textContent = KEEP.msg; build(); }
+    function shNow() { var b = $('[data-pdshb] [data-pshow]', pane); return b ? NS.showRead(b) : null; }
+    pane.addEventListener('change', function (e) { if (e.target.matches('[data-sh]')) { keep(''); draw(); } });
+    function keep(msg) { KEEP = { open: !!($('[data-pdshow]', pane) || {}).open, show: shNow(), i: DOCS.indexOf(S.row), design: S.design, paper: S.paper, accent: S.accent, msg: msg != null ? msg : (KEEP && KEEP.msg) || '' }; }
+    function setRow(i, k) { S.row = DOCS[i]; var c = current(S.row); S.design = k ? k.design : c.design; S.paper = k ? k.paper : c.paper; if (k) S.accent = k.accent; typ.value = String(i); var sd = $('[data-pdshow]', pane); if (sd) { sd.hidden = !hasShow(S.row); $('[data-pdshb]', pane).innerHTML = hasShow(S.row) ? NS.showBoxes(k && k.show || showOf(S.row)) : ''; if (k && k.open) sd.open = true; } pap.innerHTML = opts(papersOf(S.row), S.paper); pap.value = S.paper; $('[data-pdlbl]', pane).textContent = 'Use for new ' + S.row[3].toLowerCase(); mark(); keep(k ? k.msg : ''); st.textContent = KEEP.msg; build(); }
     function mark() { [].slice.call(pane.querySelectorAll('[data-pdac]')).forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-pdac') === S.accent)); b.classList.toggle('on', b.getAttribute('data-pdac') === S.accent); }); }
     typ.addEventListener('change', function () { setRow(+typ.value); });
     pap.addEventListener('change', function () { S.paper = pap.value; keep(''); draw(); });
     pane.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('[data-pdac]'); if (a) { S.accent = a.getAttribute('data-pdac'); keep(''); mark(); draw(); return; }
       if (e.target.closest('[data-pdsave]')) save([S.row], S.design, S.paper, S.accent).then(function () { var m = 'Saved. New ' + S.row[3].toLowerCase() + ' will use the ' + NS.t('ds.' + S.design) + ' design on ' + (PAPERS.filter(function (p) { return p[0] === S.paper; })[0] || [])[1] + '.'; keep(m); st.textContent = m; NS.toast('Saved'); });
+      var sb = e.target.closest('[data-pdshs],[data-pdsha]');
+      if (sb) { var all = sb.hasAttribute('data-pdsha'), sh = shNow(); save(all ? DOCS.filter(hasShow) : [S.row], '', null, null, sh).then(function () { var m = 'Saved what to print for ' + (all ? 'every bill and document.' : S.row[3].toLowerCase() + '.'); keep(m); st.textContent = m; NS.toast('Saved'); }); return; }
       if (e.target.closest('[data-pdall]')) save(DOCS, S.design, null, S.accent).then(function () { var m = 'Saved. Every kind of document will use the ' + NS.t('ds.' + S.design) + ' design (each keeps its own paper size).'; keep(m); st.textContent = m; NS.toast('Saved'); });
     });
     var tries = 0, wrap = null;
@@ -184,7 +194,7 @@
     }
     function draw() {
       var fr = S.fr, w = null; try { w = fr && fr.contentWindow; if (!w || !w.NSDocOut || !w.NSDocOut.show) return; } catch (e) { return; }
-      var doc = w.document, base = sample(S.row), cards = [], main; S.failed = false;
+      var doc = w.document, base = Object.assign(sample(S.row), shNow() ? { _show: shNow() } : {}), cards = [], main; S.failed = false;
       try {   /* a maker that cannot draw this made-up document must not break the screen */
         NS.DESIGNS.forEach(function (k) { var d = Object.assign({}, base, { design: k }); cards.push({ k: k, nodes: w.NSDocOut.show(d).map(function (n) { return n.cloneNode(true); }) }); });
         main = w.NSDocOut.show(Object.assign({}, base, { design: S.design })).map(function (n) { return n.cloneNode(true); });
@@ -200,7 +210,7 @@
         strip.appendChild(b);
       });
       var big = doc.createElement('div'); big.className = 'pd-big'; var bin = doc.createElement('div'); bin.className = 'pd-bin'; main.forEach(function (n) { bin.appendChild(n); }); big.appendChild(bin);
-      wrap.appendChild(strip); wrap.appendChild(big); doc.body.appendChild(wrap);
+      wrap.appendChild(strip); wrap.appendChild(big); doc.body.appendChild(wrap); if (w.NS && w.NS.freshIds) w.NS.freshIds([wrap]);
       if (!doc.getElementById('pd-st')) { var s = doc.createElement('style'); s.id = 'pd-st'; s.textContent = frameCss(); doc.head.appendChild(s); }
       /* scale the real paper into its box */
       [].slice.call(doc.querySelectorAll('.pd-sc')).forEach(function (sc) { fit(sc, 112, 158); });

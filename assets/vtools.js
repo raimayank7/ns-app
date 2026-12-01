@@ -54,13 +54,24 @@
       if (wrap) wrap.remove();
       wrap = doc.createElement('div'); wrap.className = 'pv-only';
       nodes.forEach(function (n) { wrap.appendChild(n.cloneNode(true)); });
-      if (!st) { st = doc.createElement('style'); st.textContent = 'body>*:not(.pv-only){display:none!important}body{background:#e9edf2!important;margin:0;padding:16px}.pv-only{display:grid;gap:16px;justify-items:center}.pv-only .sh{box-shadow:0 2px 10px rgba(0,0,0,.18);background:#fff}'; doc.head.appendChild(st); }
-      doc.body.appendChild(wrap);
+      if (w.NS && w.NS.freshIds) w.NS.freshIds([wrap]);   /* the originals are hidden behind the copies: each copy needs its own colours for the NSBiz mark */
+      if (!st) { st = doc.createElement('style'); st.textContent = 'body>*:not(.pv-only){display:none!important}body{background:#e9edf2!important;margin:0;padding:16px}.pv-only{display:grid;gap:16px;justify-items:center;justify-content:center}.pv-only .sh{box-shadow:0 2px 10px rgba(0,0,0,.18);background:#fff;margin:0!important}'; doc.head.appendChild(st); }
+      doc.body.appendChild(wrap); size();
+      var n = nodes.length, lab = box.parentNode && box.parentNode.querySelector('[data-pvpages]'); if (lab) lab.textContent = n > 1 ? n + ' pages' : '1 page';
     }
+    /* the whole width of the paper always shows: it is made smaller to fit, never cut (owner 30 Nov 2026) */
+    function size() {
+      var w = null; try { w = fr.contentWindow; } catch (e) {} if (!wrap || !w) return;
+      var first = wrap.querySelector('.sh'); if (!first) return;
+      wrap.style.zoom = 1; var need = first.offsetWidth, room = w.document.documentElement.clientWidth - 32;
+      wrap.style.zoom = need && room > 0 && need > room ? Math.max(.25, room / need) : 1;
+    }
+    if (window.ResizeObserver) new ResizeObserver(function () { size(); }).observe(fr);
     (function on() {
       var ok = false; try { var w = fr.contentWindow; ok = !!(w && w.NSDocOut && w.NSDocOut.show); } catch (e) {}
       if (!ok) { if (++tries < 150 && fr.isConnected) setTimeout(on, 100); else if (fr.isConnected && wait) { wait.hidden = false; wait.textContent = 'The preview could not be made. Save and use Print instead.'; } return; }
       draw(); fr.style.visibility = ''; if (wait) wait.hidden = true;
+      var o = fr.contentWindow.NSDocOut; if (o.settled) o.settled().then(function () { if (fr.isConnected) draw(); });   /* once the fonts and the logo are there */
     })();
     return { draw: draw, frame: fr };
   }
@@ -69,7 +80,7 @@
     if (!d || !site) { NS.toast('Preview is for bills and documents that print', 'warn'); return; }
     if (!pvDlg) {
       pvDlg = NS.el('dialog', { 'class': 'vt-pv', 'aria-labelledby': 'vt-pv-h' });
-      pvDlg.innerHTML = '<div class="dlg-hd"><h2 id="vt-pv-h">Preview</h2><span class="soft vt-pvn">As it will print. Not saved yet.</span><span class="vt-pvo" data-pvo></span><button type="button" class="btn sm" data-pvx>Close</button></div><div class="vt-pvb"><p class="soft" data-pvw>Getting the preview ready…</p></div>';
+      pvDlg.innerHTML = '<div class="dlg-hd"><h2 id="vt-pv-h">Preview</h2><span class="soft vt-pvn">As it will print. Not saved yet. <b data-pvpages></b></span><span class="vt-pvo" data-pvo></span><button type="button" class="btn sm" data-pvx>Close</button></div><div class="vt-pvb"><p class="soft" data-pvw>Getting the preview ready…</p></div>';
       document.body.appendChild(pvDlg);
       pvDlg.addEventListener('click', function (e) { if (e.target.closest('[data-pvx]') || e.target === pvDlg) pvDlg.close(); });
       pvDlg.addEventListener('close', function () { var f = $('iframe', pvDlg); if (f) f.remove(); });
@@ -89,7 +100,7 @@
     var f = $('iframe', host); if (f) f.remove();
     var w = $('[data-dzw]', host); w.hidden = false;
     var mp = mountPreview(host, d, function () { return PD.readBox(cpDlg, d, true); }, w);
-    if (!cpDlg._dzCh) { cpDlg._dzCh = true; cpDlg.addEventListener('change', function (e) { if (e.target.matches('[data-dz],[data-pz]') && cpDlg._mp) cpDlg._mp.draw(); }); }
+    if (!cpDlg._dzCh) { cpDlg._dzCh = true; cpDlg.addEventListener('change', function (e) { if (e.target.matches('[data-dz],[data-pz],[data-sh]') && cpDlg._mp) cpDlg._mp.draw(); }); }
     cpDlg._mp = mp;
   }
   function preview() { previewDoc(A.formDoc && A.formDoc()); }

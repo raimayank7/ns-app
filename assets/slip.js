@@ -503,9 +503,7 @@
       '<p class="dt">' + title + '</p>' + (sub ? '<p class="copy">' + sub + '</p>' : '');
     return '<header class="sh-top"><div class="sh-from">' + (s.logo ? '<img class="logo" src="' + s.logo + '" alt="">' : '') +
       '<div><h2>' + (s.name ? esc(s.name) : '<span class="ph">' + (type === 'rent' ? 'Landlord’s name' : 'Your business name') + '</span>') + '</h2>' +
-      (s.addr ? '<p>' + esc(s.addr).replace(/\n/g, '<br>') + '</p>' : '') +
-      (s.gstin ? '<p>' + P.gstin + ': <b class="mono">' + esc(s.gstin) + '</b></p>' : '') + (s.pan ? '<p>' + P.pan + ': <b class="mono">' + esc(s.pan) + '</b></p>' : '') +
-      (s.phone ? '<p>' + P.ph + ': ' + esc(s.phone) + '</p>' : '') +
+      NS.idAddr(s) + NS.idFields([[P.gstin, NS.mono(s.gstin)], [P.pan, NS.mono(s.pan)], [P.ph, esc(s.phone)]]) +
       '</div></div><div class="sh-title"><p class="dt">' + title + '</p>' + (sub ? '<p class="copy">' + sub + '</p>' : '') + '</div></header>';
   }
   function meta(pairs) {
@@ -614,6 +612,7 @@
     var d = doc, o = sums(d);
     var labels = T.copy && all === true && +d.copies > 1 ? ['orig', 'office'] : [T.copy && +d.copies > 1 ? 'orig' : ''];
     sheet.innerHTML = labels.map(function (l) { return sheetHtml(d, l); }).join(''); NS.rollTables(sheet);
+    NS.paginate(sheet, { head: (d.seller.name || '') + ' · ' + NAMES[type] + ' ' + (d.no || '') + ' (continued)' });
     var st = $('#ns-page') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'ns-page' }));
     st.textContent = '@media print{@page{' + NS.paperCss(d.paper) + '}}';
     var es = $('#ed-sums', root);
@@ -840,7 +839,7 @@
   }
   function printDoc() {
     var old = document.title; document.title = fileName(); showTab('preview', true); draw(true); fit();
-    setTimeout(function () { window.print(); document.title = old; draw(); }, 60);
+    NS.settled(sheet).then(function () { draw(true); fit(); setTimeout(function () { window.print(); document.title = old; draw(); }, 60); });
   }
   function shareDoc() {
     var o = sums(doc);
@@ -876,7 +875,7 @@
     function render() { buildEditor(); fillForm(); draw(); setStatus(); labelButtons(); if (histOpen) renderHistory(); series(); }
     /* the App's Print designs screen draws this maker's paper from a document made up in the App (printdesign.js), nothing is saved */
     window.NSDocOut = { id: function () { return editingId; }, nodes: function () { return $$('.sh', sheet); }, paper: function () { return doc.paper; },
-      show: function (d) { doc = Object.assign(blank(), JSON.parse(JSON.stringify(d))); delete doc.total; editingId = d.id || '(preview)'; draw(); return $$('.sh', sheet); }, file: fileName, title: function () { return doc.no || ''; }, text: function () { return ''; }, phone: function () { return doc.buyer && doc.buyer.phone; } };
+      show: function (d) { doc = Object.assign(blank(), JSON.parse(JSON.stringify(d))); delete doc.total; editingId = d.id || '(preview)'; draw(); return $$('.sh', sheet); }, settled: function () { return NS.settled(sheet); }, file: fileName, title: function () { return doc.no || ''; }, text: function () { return ''; }, phone: function () { return doc.buyer && doc.buyer.phone; } };
     /* the bulk payslip screen (salbulk.js) draws each employee's slip with this maker's own printed sheet (byof-salary, 28 Nov 2026) */
     if (type === 'salary') window.NSSlipOut = { blank: blank, html: function (d) { return sheetHtml(Object.assign(blank(), d), ''); }, sums: sums, ptFor: ptFor, tdsMonth: tdsMonth, month: month };
     /* byof2-receipts: the bulk receipts screen (rcptbulk.js) draws each receipt with this printed sheet and counts on in this site's series */
