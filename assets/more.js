@@ -408,7 +408,7 @@
     var strip = function (l) { return JSON.parse(JSON.stringify(l)); };
     var file = { app: 'Nivesh Sahayak', kind: 'backup', version: 1, saved: new Date().toISOString(), note: 'Opening balances for FY ' + X.nextFy(fy) + ' carried forward from FY ' + fy,
       data: { biz: strip(C.biz.filter(function (b) { return b.id === biz().id; })), party: strip(C.party), item: strip(C.item), doc: recs } };
-    download('nivesh-sahayak-opening-' + X.nextFy(fy) + '.json', JSON.stringify(file, null, 1), 'application/json');
+    download('NSBiz opening ' + X.nextFy(fy) + '.nsbiz', JSON.stringify(file, null, 1), 'application/json');
     NS.toast(T('cfdone', { n: recs.length }));
   }
 
