@@ -282,7 +282,7 @@
     var set = function (re, v) { var l = doc.ded.filter(function (x) { return re.test(x.desc); })[0]; if (l) l.amt = v ? String(v) : ''; };
     set(/PF|provident/i, Math.round(Math.min(basic, 25000) * 0.12));
     set(/ESI/i, gross && gross <= 21000 ? Math.ceil(gross * 0.0075) : 0);
-    var mon = +String(doc.month || '').slice(5, 7), pt = doc.ptState ? ptFor(doc.ptState, gross, mon) : 0;
+    var mon = +String(doc.month || '').slice(5, 7), pt = doc.ptState ? ptFor(doc.ptState, gross, mon, doc.month) : 0;
     if (pt == null) NS.toast(t('s.pt.manual'));
     else set(/professional/i, pt);
     var pf = Math.round(Math.min(basic, 25000) * 0.12), ptm = pt || num((doc.ded.filter(function (x) { return /professional/i.test(x.desc); })[0] || {}).amt);
@@ -320,14 +320,17 @@
     }).catch(function () {});
   }
 
-  /* professional tax a month by state code, for monthly gross pay g (last checked 4 Nov 2026; null = not in this table, type it yourself) */
+  /* professional tax a month by state code, for monthly gross pay g and salary month ym 'YYYY-MM' (default: this month)
+     (checked 4 Nov 2026, West Bengal 3 Dec 2026; null = not in this table, type it yourself) */
   var NOPT = { '07': 1, '09': 1, '06': 1, '08': 1, '02': 1, '05': 1, '04': 1, '12': 1, '21': 1 };   /* Odisha repealed PT from 1 Apr 2026 */
-  function ptFor(st, g, mon) {
+  function ptFor(st, g, mon, ym) {
     if (NOPT[st]) return 0;
+    if (!ym) { var d = new Date(); ym = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
     switch (st) {
       case '27': return g <= 7500 ? 0 : g <= 10000 ? 175 : mon === 2 ? 300 : 200;             /* Maharashtra (men; women up to 25,000 pay none) */
       case '29': return g >= 25000 ? (mon === 2 ? 300 : 200) : 0;                                /* Karnataka (₹300 in February since 1 Apr 2025) */
-      case '19': return g <= 10000 ? 0 : g <= 15000 ? 110 : g <= 25000 ? 130 : g <= 40000 ? 150 : 200; /* West Bengal */
+      case '19': return String(ym).slice(0, 7) >= '2026-10' ? g <= 20000 ? 0 : g <= 30000 ? 100 : g <= 50000 ? 140 : g <= 100000 ? 170 : 208   /* West Bengal, Notification 1607-F.T. from Oct 2026 */
+        : g <= 10000 ? 0 : g <= 15000 ? 110 : g <= 25000 ? 130 : g <= 40000 ? 150 : 200;   /* West Bengal before Oct 2026 */
       case '24': return g >= 12000 ? 200 : 0;                                                    /* Gujarat */
       case '36': case '37': return g <= 15000 ? 0 : g <= 20000 ? 150 : 200;                      /* Telangana, Andhra Pradesh */
       case '18': return g <= 15000 ? 0 : g <= 25000 ? 180 : 208;                                  /* Assam */
@@ -617,7 +620,9 @@
     st.textContent = '@media print{@page{' + NS.paperCss(d.paper) + '}}';
     var es = $('#ed-sums', root);
     if (es) es.innerHTML = type === 'salary' ? '<span>' + esc(t('s.sum.gross', { v: NS.money(o.gross) })) + '</span><span>' + esc(t('s.sum.ded', { v: NS.money(o.ded) })) + '</span><b>' + esc(t('s.sum.net', { v: NS.money(o.total) })) + '</b>' +
-        (o.gross && num((d.earn[0] || {}).amt) < o.gross / 2 ? '<span class="warn">' + esc(t('s.w.wages')) + '</span>' : '')
+        (o.gross && num((d.earn[0] || {}).amt) < o.gross / 2 ? '<span class="warn">' + esc(t('s.w.wages')) + '</span>' : '') +
+        /* below the lowest unskilled minimum wage we know for the PT state (minwage.js, a floor; gov-data 3 Dec 2026) */
+        (function (w) { return w ? '<span class="warn" data-minw>' + esc(t('s.w.minw', { v: NS.money(w.full), s: NS.stateLoc(d.ptState), m: NS.money(w.floor), d: NS.fmtDate(w.from) })) + ' <a href="' + w.url + '" target="_blank" rel="noopener">' + esc(t('s.w.minwl')) + '</a></span>' : ''; })(window.NSMinWage && d.ptState ? NSMinWage.check(d.ptState, o.gross, d.days, d.paid) : null)
       : type === 'voucher' ? '<b>' + esc(t('sum.total', { v: NS.money(o.total) })) + '</b>' + (o.tds ? '<span>' + esc(t('s.sum.net2', { v: NS.money(o.net) })) + '</span>' : '') + (o.rcm ? '<span>' + esc(t('s.sum.rcm', { v: NS.money(o.rcm) })) + '</span>' : '')
       : type === 'petty' ? '<span>' + esc(t('s.sum.recd', { v: NS.money(o.recd) })) + '</span><span>' + esc(t('s.sum.paid', { v: NS.money(o.paid) })) + '</span><b>' + esc(t('s.sum.close', { v: NS.money(o.closing) })) + '</b>'
       : type === 'rent' ? '<span>' + esc(t('s.sum.months', { n: o.months.length })) + '</span><b>' + esc(t('sum.total', { v: NS.money(o.total) })) + '</b>' + (rentPanWarn() ? '<span class="warn">' + esc(t('s.w.pan')) + '</span>' : '')

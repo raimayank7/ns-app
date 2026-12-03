@@ -165,7 +165,7 @@
       /* professional tax: the column, else the state's table */
       var pt = 0;
       if (has(e.pt)) pt = rup(num(e.pt));
-      else if (opts.state && opts.ptFor) { var v = opts.ptFor(opts.state, L.gross, mon); if (v == null) L.warn.push(['nopt']); else pt = v; }
+      else if (opts.state && opts.ptFor) { var v = opts.ptFor(opts.state, L.gross, mon, ym); if (v == null) L.warn.push(['nopt']); else pt = v; }
       var tds = has(e.tds) ? rup(num(e.tds)) : opts.tdsEst && opts.tdsFor ? opts.tdsFor(L.gross, /old/i.test(T(e.regime)) ? 'old' : 'new', pfAmt, pt) : 0;
       L.ded = [['Provident fund (PF)', pfAmt], ['ESI', esiAmt], ['Professional tax', pt], ['TDS (income tax)', tds], ['Salary advance', rup(num(e.adv))], ['Loan EMI', rup(num(e.loan))], ['Other deductions', rup(num(e.oded))]]
         .filter(function (x) { return x[1]; }).map(function (x) { return { desc: x[0], amt: x[1] }; });

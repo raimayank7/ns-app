@@ -16,9 +16,12 @@
   function load() {
     NSStore.meta('msme').then(function (m) { ST.rate = m && m.rate != null ? m.rate : ''; }).catch(function () {}).then(function () { ST.loaded = true; if (/^#(msme|limits)/.test(location.hash)) A.show(); });
   }
+  /* the rate used: what the user typed, else the RBI Bank Rate in force today (rbirates.js) */
+  function rbi() { return window.NSRbi ? NSRbi.rateOn('bank', NS.today()) : null; }
+  function rate() { if (ST.rate !== '' && ST.rate != null) return ST.rate; var x = rbi(); return x ? String(x.rate) : ''; }
   function ctx(o) {
     var C = A.data();
-    return Object.assign({ docs: C.doc, biz: A.bizName(), today: NS.today(), parties: C.party, rate: ST.rate, state: (A.biz() || {}).state }, o || {});
+    return Object.assign({ docs: C.doc, biz: A.bizName(), today: NS.today(), parties: C.party, rate: rate(), state: (A.biz() || {}).state }, o || {});
   }
   function day(iso) { return A.ldate(iso); }
 
@@ -56,7 +59,7 @@
   }
   function fyChoices() { var c = M.fyOf(NS.today()), l = [c, M.prevFy(c), M.prevFy(M.prevFy(c))]; return l; }
   function yearCard(Y) {
-    var cur = Y.fy === M.fyOf(NS.today()), has = ST.rate !== '' && +ST.rate > 0;
+    var cur = Y.fy === M.fyOf(NS.today()), has = +rate() > 0;
     return '<div class="card"><h3>' + esc(t('ye_t')) + '</h3><p class="soft no-print">' + esc(t('ye_p')) + '</p>' +
       '<div class="tools-row no-print"><label>' + esc(t('ye_fy')) + ' <select data-cpfy>' + fyChoices().map(function (f) { return '<option value="' + f + '"' + (f === Y.fy ? ' selected' : '') + '>' + esc(f) + '</option>'; }).join('') + '</select></label></div>' +
       '<div class="stsheet wide cp-sheet"><h4>' + esc(t('ye_h', { b: A.bizName(), d: day(Y.asOn) })) + '</h4>' + (cur && Y.asOn > NS.today() ? '<p class="soft">' + esc(t('ye_cur')) + '</p>' : '') +
@@ -69,7 +72,7 @@
   var CUR = null;
   function msmeHtml() {
     if (!ST.loaded) { load(); return '<div class="pane-hd"><h2>' + esc(A.T('msme')) + '</h2></div><p class="soft">…</p>'; }
-    var c = ctx(), R = M.payables(c), Y = M.yearEnd(c, ST.fy || M.fyOf(c.today)), sup = suppliers(), has = ST.rate !== '' && +ST.rate > 0;
+    var c = ctx(), R = M.payables(c), Y = M.yearEnd(c, ST.fy || M.fyOf(c.today)), sup = suppliers(), has = +rate() > 0;
     CUR = { Y: Y, c: c };
     var SZ = M.SIZES;
     return '<div class="pane-hd" data-nosp><h2>' + esc(A.T('msme')) + '</h2></div><div class="no-print"><p class="soft">' + esc(t('intro')) + '</p>' +
@@ -78,8 +81,8 @@
       '<div class="tile"><span>' + esc(t('t_soon', { n: R.soon })) + '</span><b>' + money(R.soonAmt) + '</b></div>' + (has ? '<div class="tile"><span>' + esc(t('t_int')) + '</span><b>' + money(R.interest) + '</b></div>' : '') + '</div>' +
       '<div class="card"><h3>' + esc(t('rows_t')) + '</h3>' + (R.rows.length ? rowsTable(R.rows, has) : '<p class="soft">' + esc(sup.length ? t('rows_none') : t('rows_nosup')) + '</p>') +
       '<p class="soft">' + esc(t('accept')) + '</p></div>' +
-      '<div class="card"><h3>' + esc(t('rate_t')) + '</h3><div class="tools-row"><label>' + esc(t('rate_l')) + ' <input type="number" inputmode="decimal" min="0" max="30" step="0.01" data-cprate value="' + esc(ST.rate) + '"></label></div>' +
-      '<p class="soft">' + esc(t('rate_p')) + '</p></div></div>' +
+      '<div class="card"><h3>' + esc(t('rate_t')) + '</h3><div class="tools-row"><label>' + esc(t('rate_l')) + ' <input type="number" inputmode="decimal" min="0" max="30" step="0.01" data-cprate value="' + esc(rate()) + '"></label></div>' +
+      '<p class="soft">' + esc(t('rate_p')) + '</p>' + (rbi() ? '<p class="soft" data-rbisrc>' + esc(ST.rate === '' ? 'Filled in from the RBI Bank Rate in force today: ' : 'RBI Bank Rate in force today: ') + rbi().rate + '% (from ' + day(rbi().from) + '). Source: Reserve Bank of India, checked ' + day(NSRbi.SEEN) + '.' + (NSRbi.stale(NS.today()) ? ' RBI has met since then: check rbi.org.in.' : '') + '</p>' : '') + '</div></div>' +
       yearCard(Y) +
       '<div class="card no-print"><h3>' + esc(t('sup_t')) + '</h3><p class="soft">' + esc(t('sup_p')) + '</p>' + (sup.length ?
         '<div class="tbl-wrap"><table class="tbl cp-t cp-sup"><thead><tr><th>' + esc(t('c_sup')) + '</th><th>' + esc(t('f_size')) + '</th><th>' + esc(t('f_ud')) + '</th><th>' + esc(t('f_ag')) + '</th></tr></thead><tbody>' +
@@ -95,7 +98,7 @@
       '<p class="sb-note no-print">' + esc(t('disc')) + '</p>';
   }
   function msmeWire(pane) {
-    var r = $('[data-cprate]', pane); if (r) r.addEventListener('change', function () { ST.rate = r.value; NSStore.meta('msme', { rate: r.value }).then(function () { A.show(); }); });
+    var r = $('[data-cprate]', pane); if (r) r.addEventListener('change', function () { ST.rate = r.value.trim(); NSStore.meta('msme', { rate: ST.rate }).then(function () { A.show(); }); });
     var fy = $('[data-cpfy]', pane); if (fy) fy.addEventListener('change', function () { ST.fy = fy.value; A.show(); });
     $$('[data-cps]', pane).forEach(function (el) { el.addEventListener('change', function () { saveSup(el.getAttribute('data-cps'), el.getAttribute('data-f'), el.value.trim()); }); });
     var x = $('[data-cpxl]', pane); if (x) x.addEventListener('click', excel);
@@ -104,7 +107,7 @@
   function excel() {
     if (!CUR) return;
     var Y = CUR.Y, pm = {}; CUR.c.parties.forEach(function (p) { pm[key(p.name)] = p; });
-    var has = ST.rate !== '' && +ST.rate > 0;
+    var has = +rate() > 0;
     var rows = [['Supplier', 'Size', 'Udyam no.', 'Bill no.', 'Bill date', 'Days allowed', 'Last day to pay', 'Unpaid on ' + Y.asOn, 'Days past the limit'].concat(has ? ['Interest estimate'] : [])];
     Y.rows.forEach(function (r) { var p = pm[key(r.party)] || {}; rows.push([r.party, r.size, p.udyam || '', r.no, r.date, r.days, r.dl, r.amt, -r.daysLeft].concat(has ? [r.interest] : [])); });
     rows.push(['Total', '', '', '', '', '', '', Y.amt, ''].concat(has ? [Y.interest] : []));

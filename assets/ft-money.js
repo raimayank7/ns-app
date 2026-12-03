@@ -227,7 +227,8 @@
   };
 
   /* ---------- MSME late payment (MSMED Act 2006) ---------- */
-  C.MSME = { bankRate: 5.75, rateDate: '23 Nov 2026' };
+  /* bank rate from rbirates.js (NSRbi): the rate in force today and the day it started */
+  C.MSME = (function () { var R = root.NSRbi, x = R && R.rateOn('bank'); return x ? { bankRate: x.rate, rateDate: x.from, seen: R.SEEN } : { bankRate: 5.75, rateDate: '2026-10-07', seen: '2026-11-23' }; })();
   /* the day interest starts: agreed 'none' -> appointed day (the day after the 15 days that follow acceptance); agreed n days (<=45)
      -> that date; agreed above 45 -> 45 days from acceptance */
   C.msmeStart = function (accepted, agreed) {
@@ -534,7 +535,7 @@
       '<h4>Interest on late payment to a micro or small enterprise (MSMED Act 2006, sections 15 and 16)</h4><div class="fz-card" data-box="mi"><div class="fz-row">' + f('amount', 'Amount due ₹') + f('accepted', 'Goods or services accepted on', 'date') +
         sel('agreed', 'Payment terms agreed in writing', [['', 'None'], ['15', '15 days'], ['30', '30 days'], ['45', '45 days'], ['60', 'More than 45 days']]) + f('paid', 'Date paid (or today)', 'date') + f('bank', 'RBI bank rate %') + '</div>' +
         '<div class="fz-res" data-out aria-live="polite"></div><div data-work></div></div>' +
-      note('Read ' + READ + ' on dcmsme.gov.in (MSMED Act note and FAQs on delayed payments): the buyer pays compound interest with monthly rests at three times the bank rate notified by RBI. Interest starts on the appointed day (the day after 15 days from acceptance) when nothing was agreed, on the agreed date when it is 45 days or less, and 45 days from acceptance when more was agreed. RBI Bank Rate on rbi.org.in for 23 Nov 2026: 5.75%; change it if the rate changed during the period. Days after the last full month are worked out simply on the balance.') + '</div>';
+      note('Read ' + READ + ' on dcmsme.gov.in (MSMED Act note and FAQs on delayed payments): the buyer pays compound interest with monthly rests at three times the bank rate notified by RBI. Interest starts on the appointed day (the day after 15 days from acceptance) when nothing was agreed, on the agreed date when it is 45 days or less, and 45 days from acceptance when more was agreed. RBI Bank Rate ' + C.MSME.bankRate + '% in force from ' + C.MSME.rateDate + ' (checked on rbi.org.in on ' + C.MSME.seen + '); change it if the rate changed during the period. Days after the last full month are worked out simply on the balance.') + '</div>';
     n.innerHTML = '<h3>Late payment interest and late fees</h3><p class="soft">Work out interest and late fees for GST, TDS, income tax and money owed to a micro or small enterprise. The working is shown so you can check it.</p>' +
       subTabs([['gst', 'GST'], ['tds', 'TDS'], ['it', 'Income tax'], ['msme', 'MSME payments']], 'gst') + gst + tds + it + ms;
     wireTabs(n);

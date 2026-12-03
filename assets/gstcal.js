@@ -28,7 +28,14 @@
   /* every due date that falls in calendar month (y, m), for profile p */
   function dueIn(p, y, m) {
     var out = [], pm = m - 1;   /* the period is mostly the month before */
-    function add(day, code, per, link, note) { out.push({ date: ymd(y, m, day), code: code, title: T('gc.t.' + code), per: per, link: link || '', note: note || '' }); }
+    /* a date the government changed (dueext.js): the new date with the notice; a change for some districts only is a note */
+    function add(day, code, per, link, note) {
+      var d = ymd(y, m, day), x = window.NSDueExt ? NSDueExt.find(code, ymd(y, pm, 1).slice(0, 7), p.state) : null, r = window.NSDueExt && NSDueExt.RULES[code];
+      if (x && !x.place) { d = x.to; note = (note ? note + ' · ' : '') + T('gc.ext', { d: NS.fmtDate(x.to), n: x.no }); }
+      else if (x) note = (note ? note + ' · ' : '') + T('gc.extp', { d: NS.fmtDate(x.to), n: x.no, w: x.place });
+      if (r) note = (note ? note + ' · ' : '') + T('gc.r.' + code);
+      out.push({ date: d, code: code, title: T('gc.t.' + code), per: per, link: link || '', note: note || '' });
+    }
     var qEnd = (new Date(y, pm, 1).getMonth() + 1) % 3 === 0;   /* the month before ended a quarter (Jun, Sep, Dec, Mar) */
     if (p.gst === 'monthly') { add(11, 'gstr1', mname(y, pm), LINK.gstr1); add(20, 'gstr3b', mname(y, pm), LINK.gstr3b); }
     if (p.gst === 'qrmp') {
@@ -71,7 +78,7 @@
   function row(e) {
     var wk = new Date(e.date + 'T00:00:00').getDay();
     return '<li class="gc-i"><span class="gc-d"><b>' + e.date.slice(8) + '</b><small>' + MON[+e.date.slice(5, 7) - 1] + '</small></span><span class="gc-x"><b>' + esc(e.title) + '</b>' +
-      '<small>' + esc(T('gc.for')) + ' ' + esc(e.per) + (e.note ? ' · ' + esc(e.note) : '') + (wk === 0 ? ' · ' + esc(T('gc.sun')) : '') + '</small>' +
+      '<small>' + esc(T('gc.for')) + ' ' + esc(e.per) + (e.note ? ' · ' + esc(e.note) : '') + (wk === 0 ? ' · ' + esc(T('gc.sun')) : '') + (wk !== 0 && window.NSHol && (function (c) { return c && c.sure && (c.why === 'ni' || c.why === 'close'); })(NSHol.closed(P.state, e.date)) ? ' · ' + esc(T('gc.bankhol')) : '') + '</small>' +
       (e.link ? '<a href="' + e.link + '">' + esc(T('gc.open')) + '</a>' : '') + '</span>' + badge(e.date) + '</li>';
   }
 
