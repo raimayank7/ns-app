@@ -11,7 +11,7 @@
   'use strict';
   var B = G.NSBooks || (typeof require !== 'undefined' ? require('./books.js') : null);
   function num(v) { var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; }
-  function r2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+  function r2(n) { return Math.round((+n + Number.EPSILON) * 100) / 100; }
   function key(s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
   function monthEnd(ym) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7); return ym + '-' + String(new Date(y, m, 0).getDate()).padStart(2, '0'); }
 

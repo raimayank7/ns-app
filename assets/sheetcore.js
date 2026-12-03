@@ -10,7 +10,7 @@
   'use strict';
   function key(s) { return String(s == null ? '' : s).trim().toLowerCase(); }
   function n(v) { var x = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(x) ? x : 0; }
-  function r2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
+  function r2(x) { return Math.round((+x + Number.EPSILON) * 100) / 100; }
   function lineAmt(mode, l) {
     if (mode === 'taxi') return r2((n(l.rate) > 0 && n(l.km) > 0 ? n(l.km) * n(l.rate) : n(l.amt)) + n(l.extra));
     if (mode === 'travel') return r2(n(l.base) + n(l.svc));

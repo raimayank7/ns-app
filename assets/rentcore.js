@@ -8,7 +8,7 @@
   'use strict';
   function key(s) { return String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' '); }
   function n(v) { var x = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(x) ? x : 0; }
-  function r2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
+  function r2(x) { return Math.round((+x + Number.EPSILON) * 100) / 100; }
   function isDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(Date.parse(s + 'T00:00:00Z')); }
   function isYm(s) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(s || ''); }
   function ym(s) { return isDate(s) ? s.slice(0, 7) : isYm(s) ? s : ''; }

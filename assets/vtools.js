@@ -91,7 +91,10 @@
     var f0 = $('iframe', pvDlg); if (f0) f0.remove();
     pvDlg.showModal();
     var mp = mountPreview(box, d, function () { return cur; }, wait);
-    if (ovBox) ovBox.onchange = function (e) { var t = e.target; if (t.matches('[data-dz]')) cur.design = t.value; else if (t.matches('[data-pz]')) cur.paper = t.value; else return; mp.draw(); };
+    /* audit 3 Dec: what Preview showed is what Print starts with (design and paper; the Print box had gone back to the saved setting) */
+    var keep = function () { A._pvPick = { key: (d.type || 'invoice') + '|' + (d.no || ''), design: cur.design, paper: cur.paper, at: Date.now() }; };
+    keep();
+    if (ovBox) ovBox.onchange = function (e) { var t = e.target; if (t.matches('[data-dz]')) cur.design = t.value; else if (t.matches('[data-pz]')) cur.paper = t.value; else return; keep(); mp.draw(); };
   }
   /* the Print box's own preview: opens under the options, inside the same box (a second dialog would sit behind it) */
   function boxPreview(cpDlg, d, PD) {

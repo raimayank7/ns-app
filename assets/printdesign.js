@@ -94,6 +94,8 @@
   /* ---------- the Print box and the Preview header (vtools.js) ---------- */
   function printBox(d) {
     var r = rowOf(d), cur = current(r), mine = d.design && NS.DESIGNS.indexOf(d.design) >= 0 ? d.design : cur.design, paper = d.paper || cur.paper;
+    var pv = A._pvPick;   /* the design and paper just looked at in Preview for this same bill (vtools.js), for 30 minutes */
+    if (pv && Date.now() - pv.at < 1800000 && pv.key === (d.type || 'invoice') + '|' + (d.no || '')) { if (NS.DESIGNS.indexOf(pv.design) >= 0) mine = pv.design; if (pv.paper) paper = pv.paper; }
     var sh = hasShow(r) ? '<details class="pshow-d"><summary>What to print</summary>' + NS.showBoxes(showOf(r)) + '</details>' : '';
     return '<fieldset class="vt-cpf vt-dz"><legend>Design on paper</legend><div class="vt-dzr">' +
       '<label>Design <select data-dz>' + opts(names(), mine) + '</select></label>' +

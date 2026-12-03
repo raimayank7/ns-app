@@ -14,7 +14,7 @@
 (function (G) {
   'use strict';
   function num(v) { v = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(v) ? v : 0; }
-  function r2(v) { return Math.round((v + Number.EPSILON) * 100) / 100; }
+  function r2(v) { return Math.round((+v + Number.EPSILON) * 100) / 100; }
   function key(s) { return String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' '); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   var CASH_LIMIT = 2000;   /* section 80G(5D), as the Income Tax Department's 80G FAQ states it */

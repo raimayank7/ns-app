@@ -9,8 +9,8 @@
 (function (G) {
   'use strict';
   function n(v) { var x = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(x) ? x : 0; }
-  function r2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
-  function r3(x) { return Math.round((x + Number.EPSILON) * 1000) / 1000; }
+  function r2(x) { return Math.round((+x + Number.EPSILON) * 100) / 100; }
+  function r3(x) { return Math.round((+x + Number.EPSILON) * 1000) / 1000; }
   function key(s) { return String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' '); }
 
   /* metals and the usual purities (fineness in parts per thousand) */

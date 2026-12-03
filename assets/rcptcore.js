@@ -61,7 +61,7 @@
   function key(s) { return T(s).toLowerCase().replace(/\s+/g, ' '); }
   function has(s) { return T(s) !== ''; }
   function num(s) { var a = TP().amt(s); return a && isFinite(a.v) ? Math.abs(a.v) : 0; }
-  function r2(v) { return Math.round((v + Number.EPSILON) * 100) / 100; }
+  function r2(v) { return Math.round((+v + Number.EPSILON) * 100) / 100; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 

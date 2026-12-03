@@ -8,7 +8,7 @@
   'use strict';
   function key(s) { return String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' '); }
   function n(v) { var x = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(x) ? x : 0; }
-  function r2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
+  function r2(x) { return Math.round((+x + Number.EPSILON) * 100) / 100; }
   function priceOf(m) { var p = m.price != null && m.price !== '' ? m.price : m.rate; return n(p); }
 
   /* the dishes of the menu: items marked menu:1 with a name, visible to this business (biz filter is done by the caller) */

@@ -20,7 +20,7 @@
   'use strict';
   function s(v) { return String(v == null ? '' : v).trim(); }
   function key(v) { return s(v).toLowerCase().replace(/[^a-z0-9%]+/g, ' ').trim(); }
-  function r2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+  function r2(n) { return Math.round((+n + Number.EPSILON) * 100) / 100; }
   function num(v) {
     if (typeof v === 'number') return isFinite(v) ? v : 0;
     var t = s(v), neg = /^\(.*\)$/.test(t) || /^-/.test(t);
