@@ -96,7 +96,7 @@
     var r = rowOf(d), cur = current(r), mine = d.design && NS.DESIGNS.indexOf(d.design) >= 0 ? d.design : cur.design, paper = d.paper || cur.paper;
     var pv = A._pvPick;   /* the design and paper just looked at in Preview for this same bill (vtools.js), for 30 minutes */
     if (pv && Date.now() - pv.at < 1800000 && pv.key === (d.type || 'invoice') + '|' + (d.no || '')) { if (NS.DESIGNS.indexOf(pv.design) >= 0) mine = pv.design; if (pv.paper) paper = pv.paper; }
-    var sh = hasShow(r) ? '<details class="pshow-d"><summary>What to print</summary>' + NS.showBoxes(showOf(r)) + '</details>' : '';
+    var sh = hasShow(r) ? '<details class="pshow-d"><summary>' + NS.esc(NS.t('psh.what')) + '</summary>' + NS.showBoxes(showOf(r)) + '</details>' : '';
     return '<fieldset class="vt-cpf vt-dz"><legend>Design on paper</legend><div class="vt-dzr">' +
       '<label>Design <select data-dz>' + opts(names(), mine) + '</select></label>' +
       '<label>Paper <select data-pz>' + opts(PAPERS, paper) + '</select></label>' +
@@ -134,7 +134,7 @@
         ACCENTS.map(function (c) { return '<button type="button" role="radio" class="pd-ac" data-pdac="' + c + '" style="background:' + c + '" aria-label="Colour ' + c + '" aria-checked="false"></button>'; }).join('') + '</div></div>' +
       '</div><div class="btns pd-btns"><button type="button" class="btn primary" data-pdsave data-ic="save"><span data-pdlbl>Use for new documents</span></button>' +
       '<button type="button" class="btn" data-pdall>Use for every kind of document</button></div>' +
-      '<details class="pshow-d" data-pdshow><summary>What to print</summary><div data-pdshb></div><div class="btns"><button type="button" class="btn primary" data-pdshs data-ic="save">Save what to print</button><button type="button" class="btn" data-pdsha>Save for every bill and document</button></div>' +
+      '<details class="pshow-d" data-pdshow><summary>' + NS.esc(NS.t('psh.what')) + '</summary><div data-pdshb></div><div class="btns"><button type="button" class="btn primary" data-pdshs data-ic="save">Save what to print</button><button type="button" class="btn" data-pdsha>Save for every bill and document</button></div>' +
       '<p class="soft">These choices are used for old and new documents of this kind, each time one is printed or shared.</p></details>' +
       '<p class="soft pd-st" data-pdst role="status"></p></div>' +
       '<div class="pd-stage"><p class="soft" data-pdwait>Getting the designs ready…</p></div>';
