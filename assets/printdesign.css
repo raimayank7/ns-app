@@ -53,7 +53,7 @@ html.vch-on .vch-print.vch-letter .stsheet,html.vch-on .vch-print.vch-legal .sts
 .env-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
 .env-ctl .ev-chk{display:grid;gap:6px;margin:10px 0}.env-ctl .ev-chk label{display:flex;gap:8px;align-items:center}
 .env-ctl .ev-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.env-ctl .ev-h{margin:12px 0 6px;font-size:1rem}
-.env-ctl .ev-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.env-ctl .ev-tabs .btn.on{background:var(--accent,#0b5f8f);color:#fff;border-color:transparent}
+.env-ctl .ev-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.env-ctl .ev-tabs .btn.on{background:var(--accent,#0b5f8f);color:var(--accent-ink,#fff);border-color:transparent}
 .env-ctl .ev-list{max-height:260px;overflow:auto;border:1px solid var(--line,#cbd5e1);border-radius:8px;padding:6px;margin-top:6px}.env-ctl .ev-row{display:flex;gap:8px;align-items:center;padding:3px 2px}
 .env-ctl .ev-go{margin-top:12px;align-items:center;flex-wrap:wrap}
 .env-pv .ev-stage{overflow:auto;padding:6px}.env-pv .ev-sc{margin:0 auto}
