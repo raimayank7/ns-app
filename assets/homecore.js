@@ -52,7 +52,7 @@
       else if (c.st === 'iss' && c.date && gap(today, c.date) >= 0 && gap(today, c.date) <= 3) out.push(line('money', 1, gap(today, c.date) === 0 ? 'chqout0' : 'chqout', { p: who, a: num(d.amount), n: gap(today, c.date) }, '#cash/bank', num(d.amount), c.date, 'chqout:' + d.id));
     });
     /* stock at or below the level the owner set */
-    if (ctx.low && ctx.low.length) out.push(line('stock', 1, 'low', { n: ctx.low.length, p: ctx.low.slice(0, 3).join(', ') }, '#do/stock/'));
+    if (ctx.low && ctx.low.length) out.push(line('stock', 1, 'low', { n: ctx.low.length, p: ctx.low.slice(0, 3).join(', ') }, '#do/stock/#reorder'));
     if (ctx.neg) out.push(line('stock', 1, 'neg', { n: ctx.neg }, '#do/stock/'));
     /* repeating bills waiting to be made */
     if (ctx.recurring) out.push(line('sales', 1, 'recur', { n: ctx.recurring }, '#repeat'));

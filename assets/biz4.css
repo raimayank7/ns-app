@@ -1,0 +1,14 @@
+/* payment reminders, cash-flow forecast, business health card (biz4.js) */
+.rmd-act{white-space:normal;min-width:230px}
+.rmd-n{display:inline-flex;align-items:center;gap:4px;font-size:.92em}
+.rmd-n select{width:auto}
+.cfl-t td{vertical-align:top}
+.cfl-in{color:var(--ink)}
+.cfl-out{color:var(--muted,inherit)}
+.cfl-neg td,.cfl-neg th{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.cfl-neg td:last-child b{color:var(--bad)}
+.cfl-low{border-left:4px solid var(--bad);padding-left:10px}
+.bhc .card{margin-bottom:12px}
+.bhc-tips li{margin:4px 0}
+@media print{.bhc .card{break-inside:avoid}}
+@media (max-width:640px){.rmd-act{min-width:0}.rmd-n{flex-wrap:wrap}.tbl-cards .rmd-act{display:block}}
