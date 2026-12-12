@@ -28,3 +28,9 @@
 .linkbtn{background:none;border:0;padding:0;color:var(--brand,#0E746A);text-decoration:underline;cursor:pointer;font:inherit}
 @media (max-width:480px){.lh-designs{grid-template-columns:repeat(3,minmax(0,1fr))}.lh-mini{width:80px;height:113px}.lh-mini-in{transform:scale(.1008)}.lh-dz{padding:4px}}
 @media print{.lh-wrap{display:none}}
+/* the maker's own panels (owner 11 Dec 2026: each tool styles its own screen; the shared .card had no padding here and the
+   Ocean theme drew a border round text that touched it) */
+.lh-ctl .card,.lh-out .card{padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.lh-out .card{padding:12px}
+.lh-ctl .card>:first-child{margin-top:0}
+@media (max-width:560px){.lh-ctl .card{padding:14px}}

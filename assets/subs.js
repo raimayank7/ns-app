@@ -81,7 +81,7 @@
   function badge() {
     load().then(function (all) {
       var w = who(), today = NS.today(), c = { inv: S.billsDue(all, today, w, 0).length, unp: S.owing(all, w, today, window.NSBooks).length };
-      [['inv', 'sq.inv'], ['unp', 'sq.unp']].forEach(function (x) { var b = $('[data-sq="' + x[0] + '"]'); if (b) b.textContent = t(x[1]) + (c[x[0]] ? ' (' + c[x[0]] + ')' : ''); });
+      [['inv', 'sq.inv'], ['unp', 'sq.unp']].forEach(function (x) { var b = $('[data-sq="' + x[0] + '"] .sq-n'); if (b) { b.textContent = c[x[0]] || ''; b.hidden = !c[x[0]]; } });
     }, function () {});
   }
 
@@ -93,7 +93,9 @@
     emptyRows: true,
     keepOnNew: function (d) { return { kind: d.kind, gst: d.gst, sac: d.sac, billDay: d.billDay, dueDays: d.dueDays, firstMonth: d.firstMonth, lastMonth: d.lastMonth, paper: d.paper, plan: d.plan, amount: d.amount }; },
     form: function (K) {
-      return '<div class="row wide pos-go gr-go"><button type="button" class="btn primary" data-sq="inv">' + esc(t('sq.inv')) + '</button><button type="button" class="btn" data-sq="unp">' + esc(t('sq.unp')) + '</button><button type="button" class="btn" data-sq="all">' + esc(t('sq.all')) + '</button></div>' +
+      /* owner 11 Dec 2026: "why making these unfinished and uneven": three equal toolbar buttons, each with its icon, the count in its own badge */
+      return '<div class="row wide pos-go gr-go sq-bar">' + [['inv', 'sq.inv', 'file', ' primary'], ['unp', 'sq.unp', 'clock', ''], ['all', 'sq.all', 'people', '']].map(function (x) {
+        return '<button type="button" class="btn' + x[3] + '" data-sq="' + x[0] + '" data-ic="' + x[2] + '"><span class="sq-t">' + esc(t(x[1])) + '</span><span class="sq-n" hidden></span></button>'; }).join('') + '</div>' +
         K.partyCard(t('sq.who'), { nameLbl: t('sq.name'), ph: '', gstin: false, state: false }) +
         K.card(t('sq.plan'), '<div class="fg">' + K.f('plan', t('sq.planl'), { wide: true, ph: t('sq.planph') }) + K.f('amount', t('sq.amount'), { mode: 'decimal', ltr: 1, hint: t('sq.amounth') }) +
           K.f('disc', t('sq.disc'), { mode: 'decimal', ltr: 1 }) + K.f('discType', t('sq.disctype'), { type: 'select', opts: [['amt', t('sq.d.amt')], ['pct', t('sq.d.pct')]], hint: t('sq.disch') }) +
