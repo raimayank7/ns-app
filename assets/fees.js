@@ -123,7 +123,7 @@
         mFrom: p.mFrom, mTo: p.mTo, lines: p.lines, conc: p.conc ? String(p.conc) : '', prev: '', paid: String(p.paid), mode: $('#fe-mode', d).value, pay: p.pay, gst: S.gst || 'ex' };
       var url = A.siteHome ? A.siteHome('fee-receipt') : '';
       /* F6-10: on the fees site itself the App's site list is empty ('#'): go to the fee receipt maker by its own address */
-      if (!url || url === '#') url = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.protocol + '//' + location.hostname + ':8945/' : 'https://fee-receipt.niveshsahayak.in/';
+      if (!url || url === '#') url = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/^4710\d$/.test(location.port)) ? location.protocol + '//' + location.hostname + ':8945/' : 'https://fee-receipt.niveshsahayak.in/';
       d.close();
       var href = url + '?pre=' + encodeURIComponent(JSON.stringify(pre));
       if (!A.openUrl(href)) location.href = href;

@@ -13,7 +13,7 @@
   function billingUrl(id) {
     var x = ((window.NS_CFG && NS_CFG.tools) || []).filter(function (y) { return y[0] === 'billing'; })[0];
     if (!x) return '#';
-    return (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:' + x[4] + '/' : 'https://' + x[1] + '/') + '?open=' + encodeURIComponent(id);
+    return ((/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/^4710\d$/.test(location.port)) ? 'http://localhost:' + x[4] + '/' : 'https://' + x[1] + '/') + '?open=' + encodeURIComponent(id);
   }
   function csvDownload(name, rows) {
     var blob = new Blob(['﻿' + A.csv(rows)], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');

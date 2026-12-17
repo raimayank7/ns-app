@@ -1,0 +1,33 @@
+/* tds.niveshsahayak.in: TDS certificates in bulk (byof3-form16, 28 Nov 2026). Screen part + the A4 draft sheets (also used for PDF and print).
+   Designed & Developed by: Nivesh Sahayak (https://www.niveshsahayak.in/) */
+.tc{margin:10px 0 28px}.tc-kind{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tc-kind .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);border-color:var(--accent)}
+.tc-warn{border-left:4px solid var(--warn,#e6a700)}.tc-who{margin:8px 0 4px}.tc-pick{margin:8px 0}
+.tc-cols{margin-top:10px}.tc-busy{display:flex;align-items:center;gap:10px;margin:8px 0}
+.tc-view{margin-top:14px}.tc-vbar{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:6px 0}
+.tc-vbox{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff;max-width:100%}
+.tc-vbox .tc-sh{margin:0 auto}
+/* the sheet: always light, A4 width */
+.tc-sh{position:relative;width:794px;box-sizing:border-box;padding:34px 38px;background:#fff;color:#111;font:12px/1.4 "Segoe UI",Arial,sans-serif;overflow:hidden;color-scheme:light}
+.tc-sh *{color:inherit}.tc-sh h3{font-size:13px;margin:14px 0 6px;padding:4px 6px;background:#eef2f6;border-left:3px solid #0C5F57}
+.tc-sh h4{font-size:12px;margin:10px 0 4px}.tc-sh p{margin:4px 0}
+.tc-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:15px}.tc-top span{color:#555;font-size:12px}
+.tc-top .tc-dr{margin-left:auto;border:1.5px solid #b3261e;color:#b3261e;padding:1px 7px;border-radius:4px;font-weight:700;font-size:11px}
+.tc-ti{font-weight:700;font-size:12.5px;margin-top:6px!important}.tc-su{color:#555}
+.tc-wm{position:absolute;top:38%;left:8%;font-size:150px;font-weight:800;color:rgba(179,38,30,.07);transform:rotate(-28deg);pointer-events:none;letter-spacing:10px}
+.tc-kv,.tc-t{width:100%;border-collapse:collapse;margin:2px 0 6px}
+.tc-kv th,.tc-kv td,.tc-t th,.tc-t td{border:1px solid #c8ced6;padding:3px 6px;text-align:left;vertical-align:top}
+.tc-kv th{width:34%;background:#f6f8fa;font-weight:600}.tc-t th{background:#f6f8fa;font-weight:600}
+.tc-t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.tc-t tr.b td{font-weight:700}.tc-t tr.h td{font-weight:700;background:#fafbfc}
+.tc-pc td:first-child{width:44px;white-space:nowrap}.tc-pb{break-before:page}
+.tc-dc{text-align:justify}.tc-sg{display:flex;justify-content:space-between;gap:10px;margin:18px 0 4px;font-size:11px}.tc-sg span:last-child{border-top:1px solid #555;padding-top:3px}
+.tc-nt{background:#fff6e0;border:1px solid #f0d58a;padding:4px 7px;border-radius:4px;font-size:11px}
+.tc-ft{margin-top:12px!important;font-size:9.5px;color:#666;border-top:1px solid #ddd;padding-top:5px}
+#tc-print{display:none}
+@media print{
+  html.tc-printing body>*:not(#tc-print){display:none!important}
+  html.tc-printing #tc-print{display:block}html.tc-printing body{background:#fff}
+  #tc-print .tc-sh{width:auto;padding:0;break-after:page}#tc-print .tc-sh:last-child{break-after:auto}
+  .tc-drop,.tc-kind,.tc .g1-files,.tc-cols{display:none!important}
+}
+@media (max-width:640px){.tc-kind .btn{flex:1 1 100%}}

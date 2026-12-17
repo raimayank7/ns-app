@@ -1,0 +1,24 @@
+/* stock: From your file (stkfiles.js, byof2-stock 28 Nov 2026); drop box and steps share brfiles.css */
+.sx-drop{margin:12px 0 16px}
+.sx-check{margin:6px 0 18px}
+.sx-check h3,.sx-res h3{margin:0 0 8px;font-size:1.1rem}
+.sx-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:10px 14px;margin:6px 0 10px}
+.sx-opts .f,.sx-find{margin:0;min-width:0}
+.sx-opts input,.sx-opts select{width:100%;max-width:100%}
+.sx-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:10px;margin:10px 0}
+.sx-tiles .tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.sx-tiles .tile span{font-size:.85rem;color:var(--soft)}
+.sx-tiles .tile b{font-size:1.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx-tiles .tile small{font-size:.8rem;color:var(--soft)}
+.sx-dl{margin:10px 0 4px}
+.sx-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 10px}
+.sx-tabs .chip{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:7px 14px;min-height:40px;font:inherit;cursor:pointer}
+.sx-tabs .chip[aria-selected="true"]{background:var(--accent,#0E746A);border-color:var(--accent,#0E746A);color:#fff}
+.sx-tabs .chip[aria-selected="true"] .soft{color:inherit;opacity:.85}
+.sx-find{max-width:340px;margin:0 0 8px}
+.sx-find input{width:100%}
+.sx-tbl td,.sx-tbl th{vertical-align:top}
+.sx-tbl tr.bad td{color:var(--bad)}
+.sx-tbl tfoot th,.sx-tbl tfoot td{border-top:2px solid var(--line)}
+.sx-res h4{margin:16px 0 6px}
+@media (max-width:620px){.sx-tbl{font-size:.88rem}.sx-tbl td,.sx-tbl th{padding:6px 6px}}

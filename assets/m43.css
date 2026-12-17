@@ -1,0 +1,40 @@
+/* audit.niveshsahayak.in: MSME 45-day payment check (m43.js, byof3-msme43bh). Uses the shared tbf-* drop box styles of cma.css. */
+#m43{margin:28px auto 32px}
+#m43>h2{margin:0 0 6px}
+#m43 .lead{max-width:860px}
+.m43-drop .btn{cursor:pointer}
+.m43-busy{margin:8px 0}
+#m43 .tbl-wrap{overflow-x:auto;max-width:100%}
+#m43 .tbl{width:100%;border-collapse:collapse}
+#m43 .tbl th,#m43 .tbl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+#m43 .tbl td.n,#m43 .tbl th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#m43 .tbl th[scope=row]{font-weight:600;overflow-wrap:anywhere;min-width:140px}
+.m43-files select,.m43-supt select{max-width:100%}
+.m43-supt input[type=number]{width:5.5em}.m43-supt input[dir=ltr]{min-width:12em}
+.m43-set{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin:6px 0}
+.m43-set label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.92rem}
+.m43-set select,.m43-set input{min-width:150px}
+.m43-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0}
+.m43-tile{display:flex;flex-direction:column;gap:6px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r,12px);background:var(--surface);color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.m43-tile span{font-size:.88rem;opacity:.85}.m43-tile b{font-size:1.2rem;font-variant-numeric:tabular-nums}
+.m43-tile.bad{border-color:var(--bad,#dc2626)}.m43-tile.bad b{color:var(--bad,#dc2626)}
+.m43-tile.ok{border-color:var(--good,#16a34a)}.m43-tile.ok b{color:var(--good,#16a34a)}
+.m43-tile.warn{border-color:var(--warn,#d97706)}
+.m43-tiles .m43-tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.m43-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.m43-ph{margin:6px 0}
+#m43 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.m43-res tr.st-dis th,.m43-res tr.st-dis td.n b{color:var(--bad,#dc2626)}
+.m43-res td:last-child{min-width:220px}
+.m43-cols{padding:8px 0}.m43-colgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:8px 0}
+.m43-colgrid label{display:flex;flex-direction:column;gap:3px;font-size:.9rem;font-weight:600}.m43-colgrid select{max-width:100%}
+#m43 .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.82rem;border:1px solid currentColor}
+#m43 .pill.bad{color:var(--bad,#dc2626)}#m43 .pill.warn{color:var(--warn,#b45309)}
+@media (max-width:600px){#m43 .tbl th,#m43 .tbl td{padding:5px}.m43-set select,.m43-set input{min-width:0;width:100%}.m43-set label{flex:1 1 140px}}
+@media print{
+  html.m43-printing body *{visibility:hidden}
+  html.m43-printing #m43-print,html.m43-printing #m43-print *{visibility:visible}
+  html.m43-printing #m43-print{position:absolute;left:0;top:0;width:100%}
+  #m43-print .tbl-wrap{overflow:visible}
+  html.m43-printing .no-print{display:none!important}
+}
