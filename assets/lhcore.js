@@ -173,9 +173,11 @@
     '.lh-body{position:absolute;font-size:11pt;line-height:1.5;color:#111;overflow:hidden}.lh-body p{margin:0 0 3.2mm}.lh-body .lh-row{display:flex;justify-content:space-between;gap:6mm;margin-bottom:5mm}' +
     '.lh-body .lh-subj{font-weight:700}.lh-body .lh-sign{margin-top:6mm;break-inside:avoid}.lh-body .lh-sign img{display:block;max-height:16mm;max-width:50mm;margin:1mm 0}.lh-body .lh-sign p{margin:0 0 1mm}';
   /* one A4 sheet: the design, and (optional) the letter part html inside the writing area */
+  /* the writing area: the design's, or on paper with the letterhead already printed (o.blank) the room left below its top part */
+  function marg(o) { return o && o.blank ? [Math.max(20, Math.min(100, +o.top || 45)), 20, 22, 20] : design(o && o.design).m; }
   function sheet(d, o, body) {
-    var D = design(o.design), P = pal(o.color), m = D.m;
-    return '<div class="lh-pg" data-design="' + D.id + '" style="font-family:' + FONT[D.font] + '">' + D.draw(d || {}, o || {}, P) +
+    var D = design(o.design), P = pal(o.color), m = marg(o);
+    return '<div class="lh-pg" data-design="' + (o.blank ? 'blank' : D.id) + '" style="font-family:' + FONT[D.font] + '">' + (o.blank ? '' : D.draw(d || {}, o || {}, P)) +
       (body ? '<div class="lh-body" style="top:' + m[0] + 'mm;right:' + m[1] + 'mm;bottom:' + m[2] + 'mm;left:' + m[3] + 'mm">' + body + '</div>' : '') + '</div>';
   }
 
@@ -192,14 +194,15 @@
     if (String(L.subj || '').trim()) out.push({ h: '<p class="lh-subj">Subject: ' + esc(String(L.subj).trim()) + '</p>' });
     String(L.body || '').replace(/\r/g, '').split(/\n\s*\n/).forEach(function (p) { p = p.replace(/^\n+|\n+$/g, ''); if (p.trim()) out.push({ h: '<p>' + br(p) + '</p>', t: p }); });
     var who = [L.signer, L.desig].filter(Boolean).map(esc).join('<br>');
-    out.push({ h: '<div class="lh-sign"><p>' + esc(L.close || 'Yours faithfully,') + '</p><p>For <b>' + esc(d.name || '') + '</b></p>' + (L.sign && L.signImg ? '<img src="' + esc(L.signImg) + '" alt="">' : '<div style="height:14mm"></div>') + (who ? '<p>' + who + '</p>' : '<p>Authorised signatory</p>') + '</div>' });
+    out.push({ h: '<div class="lh-sign">' + (L.close === false ? '' : '<p>' + esc(L.close || 'Yours faithfully,') + '</p>') + '<p>For <b>' + esc(d.name || '') + '</b></p>' + (L.sign && L.signImg ? '<img src="' + esc(L.signImg) + '" alt="">' : '<div style="height:14mm"></div>') + (who ? '<p>' + who + '</p>' : '<p>Authorised signatory</p>') + '</div>' });
+    (L.after || []).forEach(function (t, i) { out.push({ h: '<p' + (i ? '' : ' style="margin-top:8mm;padding-top:3mm;border-top:0.3mm dashed #9ca3af"') + '>' + br(t) + '</p>' }); });   /* below the signature: the employee\'s acceptance or receipt */
     return out;
   }
   /* pages(d, o, L) -> array of sheet html; needs a document (it measures). A paragraph longer than the room left is cut between words. */
   function pages(d, o, L) {
     var bl = blocks(d, L);
     if (!bl.length || typeof document === 'undefined') return [sheet(d, o, '')];
-    var D = design(o.design), m = D.m, host = document.createElement('div');
+    var D = design(o.design), m = marg(o), host = document.createElement('div');
     host.className = 'lh-body'; host.style.cssText = 'position:fixed;left:-30000px;top:0;width:' + (210 - m[1] - m[3]) + 'mm;height:' + (297 - m[0] - m[2]) + 'mm;font-family:' + FONT[D.font];
     if (!document.getElementById('lh-css')) { var st = document.createElement('style'); st.id = 'lh-css'; st.textContent = CSS; document.head.appendChild(st); }
     document.body.appendChild(host);
@@ -255,13 +258,14 @@
   }
   /* docx(d, o, L, png bytes of the blank design) -> Blob */
   function docx(d, o, L, png) {
-    var D = design(o.design), m = D.m, font = D.font === 'serif' ? 'Georgia' : 'Arial', bodyW = tw(210 - m[1] - m[3]), body = '';
+    var D = design(o.design), m = marg(o), font = D.font === 'serif' ? 'Georgia' : 'Arial', bodyW = tw(210 - m[1] - m[3]), body = '';
     if (hasLetter(L)) {
       if (L.ref || L.date) body += '<w:p><w:pPr><w:tabs><w:tab w:val="right" w:pos="' + bodyW + '"/></w:tabs></w:pPr><w:r><w:t xml:space="preserve">' + xe(L.ref ? 'Ref: ' + L.ref : '') + '</w:t></w:r><w:r><w:tab/><w:t xml:space="preserve">' + xe(L.date ? 'Date: ' + fmtDate(L.date) : '') + '</w:t></w:r></w:p>';
       if (String(L.to || '').trim()) body += wPara('To,\n' + String(L.to).trim());
       if (String(L.subj || '').trim()) body += wPara('Subject: ' + String(L.subj).trim(), { b: 1 });
       String(L.body || '').replace(/\r/g, '').split(/\n\s*\n/).forEach(function (p) { p = p.replace(/^\n+|\n+$/g, ''); if (p.trim()) body += wPara(p); });
-      body += wPara(L.close || 'Yours faithfully,') + wPara('For ' + (d.name || ''), { b: 1 }) + wPara('\n\n') + wPara([L.signer, L.desig].filter(Boolean).join('\n') || 'Authorised signatory');
+      body += (L.close === false ? '' : wPara(L.close || 'Yours faithfully,')) + wPara('For ' + (d.name || ''), { b: 1 }) + wPara('\n\n') + wPara([L.signer, L.desig].filter(Boolean).join('\n') || 'Authorised signatory');
+      (L.after || []).forEach(function (t) { body += wPara(t); });
     } else body = '<w:p/>';
     var EMU_W = 7560000, EMU_H = 10692000;
     var anchor = '<w:p><w:pPr><w:spacing w:after="0"/></w:pPr><w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="0" behindDoc="1" locked="1" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/>' +

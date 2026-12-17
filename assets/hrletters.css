@@ -1,0 +1,18 @@
+/* HR letters (hrletters.js): controls on the left, the letter on its letterhead on the right; the A4 sheets use lhcore.js styles (.lh-pg) and letterhead.css (.lh-stage, .lh-pv). */
+.hr-wrap{min-width:0}
+.hr-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media (min-width:1000px){.hr-grid{grid-template-columns:minmax(330px,430px) minmax(0,1fr)}.hr-out{position:sticky;top:76px}}
+.hr-ctl{display:grid;gap:14px;min-width:0}
+.hr-ctl .card,.hr-out .card{margin:0;min-width:0;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.hr-ctl h3{margin:0 0 8px;font-size:1rem}
+.hr-ctl .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px 12px}
+.hr-ctl .fg+.fg{margin-top:8px}
+.hr-ctl .f{margin:0;min-width:0}.hr-ctl .f.wide{grid-column:1/-1}
+.hr-ctl input,.hr-ctl textarea,.hr-ctl select{width:100%;box-sizing:border-box}
+.hr-ctl .f[hidden],.hr-ctl .fg[hidden]{display:none}
+.hr-paper{display:grid;gap:4px;margin-bottom:8px}.hr-paper label{display:flex;gap:8px;align-items:center;min-height:36px}
+.hr-acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.hr-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}.hr-list li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:36px}
+.hr-list small{color:var(--soft)}
+.hr-out .callout{margin:6px 0}.hr-cap{margin:4px 0 0}
+@media print{.hr-wrap{display:none}}

@@ -1,0 +1,49 @@
+/* HR site tools: ID cards (idcard.js), leave balance (leave.js), shift roster (roster.js). Controls left, result right on computers,
+   one column on phones. The card styles themselves are in idcardcore.js (NSIdCard.CSS, also used in the print window). */
+.hx-wrap{min-width:0}
+.hx-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media (min-width:1000px){.hx-grid{grid-template-columns:minmax(330px,440px) minmax(0,1fr)}.hx-out{position:sticky;top:76px}}
+.hx-ctl{display:grid;gap:14px;min-width:0}.hx-out{min-width:0}
+.hx-ctl .card,.hx-out .card{margin:0;min-width:0;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.hx-ctl h3,.hx-out h3{margin:0 0 8px;font-size:1rem}.hx-out h3{margin-top:14px}
+.hx-ctl .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px}
+.hx-ctl .fg+.fg,.hx-ctl .fg+.btn,.hx-ctl .fg+.hx-chk{margin-top:8px}
+.hx-ctl .f{margin:0;min-width:0}.hx-ctl .f.wide{grid-column:1/-1}
+.hx-ctl input:not([type=checkbox]):not([type=color]):not([type=file]),.hx-ctl textarea,.hx-ctl select{width:100%;box-sizing:border-box}
+.hx-ctl input[type=file]{max-width:100%;margin-bottom:6px}
+.hx-ctl [hidden]{display:none!important}
+.hx-chk{display:flex;gap:8px;align-items:center;min-height:36px;margin:2px 0}
+.hx-chks{display:flex;flex-wrap:wrap;gap:0 16px}
+.hx-row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.hx-acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.hx-list{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px}
+.hx-list li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;min-height:40px;padding:2px 6px;border-radius:8px}
+.hx-list li.on{background:color-mix(in srgb,var(--accent,#0E746A) 12%,transparent)}
+.hx-list li label{display:flex;gap:8px;align-items:center;min-width:0;flex:1}.hx-list small{color:var(--soft)}
+.hx-type{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;margin:0 0 10px;min-width:0}
+.hx-type legend{font-weight:700;padding:0 4px;display:flex;align-items:center;gap:6px}
+.hx-type .btn{margin-top:6px}
+.hx-add summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600}
+.hx-tw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.hx-tab{width:100%;border-collapse:collapse;font-size:.92rem}
+.hx-tab th,.hx-tab td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}.hx-tab .n{text-align:right;white-space:nowrap}
+.hx-tab tfoot th,.hx-tab tfoot td{font-weight:700;border-top:2px solid var(--line)}
+.hx-tab .bad{color:#B91C1C;font-weight:700}
+.hx-out .callout{margin:8px 0}
+/* ID card preview */
+.idc-stage{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin:8px 0}
+.idc-pv{margin:0}.idc-pv>div{overflow:hidden}.idc-pv figcaption{font-size:.85rem;color:var(--soft);margin-top:4px;text-align:center}
+/* shift roster grid */
+.ro-brush{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.ro-b{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:inherit;cursor:pointer;font:inherit}
+.ro-b.on{border-color:var(--accent,#0E746A);box-shadow:0 0 0 2px var(--accent,#0E746A) inset;font-weight:700}
+.ro-dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.2);flex:none}
+.ro-t{border-collapse:collapse;font-size:.82rem}
+.ro-t th,.ro-t td{border:1px solid var(--line);padding:0;text-align:center}
+.ro-t thead th{padding:4px 2px;font-weight:600;min-width:42px;line-height:1.2}.ro-t thead th.sun{color:#B91C1C}
+.ro-t tbody th{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;padding:4px 8px;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+.ro-c{display:block;width:100%;min-width:42px;min-height:40px;border:0;background:transparent;color:inherit;font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;padding:0 2px}
+.ro-c:focus-visible{outline:2px solid var(--accent,#0E746A);outline-offset:-2px}
+.ro-en{min-width:0;flex:1}.hx-list li .ro-eoff{flex:none;display:flex;align-items:center;gap:6px;font-size:.85rem}.ro-eoff select{width:auto}
+@media (max-width:480px){.hx-ctl .card,.hx-out .card{padding:12px}.hx-acts .btn,.hx-row .btn{min-height:44px}}
+@media print{.hx-wrap{display:none}}
