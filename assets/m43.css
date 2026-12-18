@@ -38,3 +38,8 @@
   #m43-print .tbl-wrap{overflow:visible}
   html.m43-printing .no-print{display:none!important}
 }
+/* clause 52 from Tally (c52tally.js, 18 Dec 2026) */
+#c52 .c52-set{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:12px 0}#c52 .c52-set label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;min-width:0;flex:1 1 200px}
+#c52 .c52-set .btn{flex:0 0 auto}#c52 .c52-sheet{margin:14px 0}#c52 .c52-sheet .tbl,#c52 details .tbl{width:100%}#c52 .c52-sheet h4{margin:16px 0 6px}
+#c52 details.card{margin:10px 0;padding:10px 14px}#c52 details summary{cursor:pointer}
+@media print{#c52 .c52-drop,#c52 .c52-set{display:none}}

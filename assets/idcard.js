@@ -40,6 +40,7 @@
       '<div class="card"><h3>' + esc(T('look')) + '</h3><div class="fg">' +
       '<div class="f"><label for="id-design">' + esc(T('id.design')) + '</label><select id="id-design">' + C.DESIGNS.map(function (d) { return '<option value="' + d.id + '">' + esc(T('id.d.' + d.id)) + '</option>'; }).join('') + '</select></div>' +
       '<div class="f"><label for="id-color">' + esc(T('colour')) + '</label><select id="id-color">' + COLORS.map(function (c) { return '<option value="' + c[0] + '">' + esc(c[1]) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="f wide"><label for="id-title">' + esc(T('id.title')) + '</label><input id="id-title" maxlength="40" placeholder="Employee identity card"></div>' +
       '<div class="f wide"><label for="id-sides">' + esc(T('id.sides')) + '</label><select id="id-sides"><option value="front">' + esc(T('id.s.front')) + '</option><option value="after">' + esc(T('id.s.after')) + '</option><option value="duplex">' + esc(T('id.s.duplex')) + '</option></select></div>' +
       '<label class="hx-chk"><input type="checkbox" id="id-qr"> ' + esc(T('id.qr')) + '</label></div></div>' +
       '</div><div class="hx-out"><div class="card"><div class="hx-acts">' +
@@ -61,13 +62,13 @@
     function cur() { return mine().filter(function (e) { return ekey(e) === o.cur; })[0] || mine()[0] || null; }
     function picked() { var set = {}; o.picked.forEach(function (k) { set[k] = 1; }); return mine().filter(function (e) { return set[ekey(e)]; }); }
     function qrSvg(e) { if (!o.qr || !qrOk || !window.qrcode) return ''; try { var q = window.qrcode(0, 'M'); q.addData(C.qrText(biz(), e)); q.make(); return q.createSvgTag({ cellSize: 2, margin: 0, scalable: true }); } catch (x) { return ''; } }
-    function cardOf(e) { return C.card(biz(), e, meta.byEmp[ekey(e)] || {}, { design: o.design, color: o.color, qr: qrSvg(e) }); }
+    function cardOf(e) { return C.card(biz(), e, meta.byEmp[ekey(e)] || {}, { design: o.design, color: o.color, qr: qrSvg(e), title: o.title }); }
     function fillBiz() {
       $('#id-biz', pane).innerHTML = bizs.map(function (b) { return '<option value="' + esc(b.id) + '"' + (b.id === o.biz ? ' selected' : '') + '>' + esc(b.name) + '</option>'; }).join('') + '<option value=""' + (o.biz ? '' : ' selected') + '>' + esc(T('typed')) + '</option>';
       [].forEach.call(pane.querySelectorAll('[data-id-typed]'), function (x) { x.hidden = !!o.biz; });
       $('#id-bname', pane).value = o.typed.name || ''; $('#id-baddr', pane).value = o.typed.addrText || ''; $('#id-bphone', pane).value = o.typed.phone || '';
       $('#id-design', pane).value = o.design; var cs = $('#id-color', pane); cs.value = o.color; if (cs.value !== o.color) { cs.value = COLORS[0][0]; o.color = cs.value; }
-      $('#id-sides', pane).value = o.sides; $('#id-qr', pane).checked = !!o.qr;
+      $('#id-sides', pane).value = o.sides; $('#id-qr', pane).checked = !!o.qr; $('#id-title', pane).value = o.title || '';
     }
     function list() {
       var m = mine(), box = $('[data-id-emps]', pane), set = {}; o.picked.forEach(function (k) { set[k] = 1; });
@@ -160,6 +161,7 @@
       else if (t.id === 'id-design') { o.design = t.value; keep(); persist(); }
       else if (t.id === 'id-color') { o.color = t.value; keep(); persist(); }
       else if (t.id === 'id-sides') { o.sides = t.value; store(o); }
+      else if (t.id === 'id-title') { o.title = t.value.trim(); store(o); soon(); }
       else if (t.id === 'id-qr') { o.qr = t.checked; store(o); withQr().then(soon); }
       else if (t.id === 'id-blood') setX('blood', t.value);
       else if (t.id === 'id-photo') {

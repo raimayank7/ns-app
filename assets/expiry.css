@@ -1,0 +1,43 @@
+/* Expiry tracker (expiry.js): the form on the left, counts + list on the right; one column on phones. */
+.ex-wrap{min-width:0}
+.ex-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media (min-width:1000px){.ex-grid{grid-template-columns:minmax(320px,420px) minmax(0,1fr)}}
+.ex-ctl{display:grid;gap:14px;min-width:0}
+.ex-ctl .card,.ex-out .card{margin:0;min-width:0;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.ex-ctl h3{margin:0 0 8px;font-size:1rem}
+.ex-ctl .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px}
+.ex-ctl .f,.ex-filt .f{margin:0;min-width:0}.ex-ctl .wide{grid-column:1/-1}
+.ex-wrap input,.ex-wrap textarea,.ex-wrap select{width:100%;box-sizing:border-box}
+.ex-wrap input[type=file]{font-size:.85rem}
+.ex-tnote{margin:0;padding:6px 10px;border-left:3px solid var(--accent,#0E746A);background:var(--surface2)}
+.ex-tnote[hidden]{display:none}
+.ex-acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.ex-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.ex-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:inherit;font:inherit;cursor:pointer;text-align:left}
+.ex-tile b{font-size:1.35rem;line-height:1.1}.ex-tile span{font-size:.8rem}
+.ex-tile.on{outline:2px solid currentColor;outline-offset:-2px}
+.ex-tile.ex-expired b{color:#B42318}.ex-tile.ex-due b{color:#A15C07}.ex-tile.ex-later b{color:#0E746A}
+.ex-filt{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 12px}
+.ex-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.ex-item{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-left:5px solid var(--line);border-radius:8px;background:var(--surface)}
+.ex-item.ex-expired{border-left-color:#D92D20;background:color-mix(in srgb,#D92D20 6%,var(--surface))}
+.ex-item.ex-due{border-left-color:#DC8A06;background:color-mix(in srgb,#DC8A06 7%,var(--surface))}
+.ex-item.ex-later{border-left-color:#12A08F}
+.ex-main{min-width:0;flex:1 1 260px;overflow-wrap:anywhere}
+.ex-main .soft{font-size:.85rem}
+.ex-when{font-weight:600;margin-top:2px}
+.ex-expired .ex-when{color:#B42318}.ex-due .ex-when{color:#A15C07}
+:where(html[data-theme=dark]) .ex-expired .ex-when,:where(html[data-theme=dark]) .ex-tile.ex-expired b{color:#FDA29B}
+:where(html[data-theme=dark]) .ex-due .ex-when,:where(html[data-theme=dark]) .ex-tile.ex-due b{color:#FEC84B}
+:where(html[data-theme=dark]) .ex-tile.ex-later b{color:#5EEAD4}
+.ex-badge{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.75rem;background:#FEF0C7;color:#7A2E0E;vertical-align:middle}
+.ex-row-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
+.ex-hist{margin-top:4px;font-size:.85rem}.ex-hist ul{margin:4px 0 0;padding-left:18px}
+.ex-renew{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}.ex-renew .f{margin:0;min-width:140px;flex:1 1 140px}
+@media (max-width:600px){
+  .ex-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ex-wrap .btn,.ex-tile{min-height:44px}
+  .ex-wrap input,.ex-wrap select{min-height:44px}
+  .ex-row-acts{width:100%}
+}
+@media print{.ex-wrap{display:none}}

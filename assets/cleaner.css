@@ -1,0 +1,32 @@
+/* Excel data cleaner (cleaner.js): steps on the left, the table, before and after, and problems on the right; one column on phones. */
+.cl-wrap{min-width:0}
+.cl-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media (min-width:1000px){.cl-grid{grid-template-columns:minmax(320px,400px) minmax(0,1fr)}.cl-out{position:sticky;top:76px}}
+.cl-ctl{display:grid;gap:14px;min-width:0}
+.cl-ctl .card,.cl-out .card{margin:0;min-width:0;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.cl-ctl h3{margin:0 0 8px;font-size:1rem}
+.cl-ctl .f{margin:0 0 8px;min-width:0}.cl-ctl .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px}.cl-ctl .f.wide{grid-column:1/-1}
+.cl-ctl input:not([type=checkbox]),.cl-ctl textarea,.cl-ctl select{width:100%;box-sizing:border-box}
+.cl-acts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.cl-pick{border:1px solid var(--line);border-radius:10px;margin:0 0 8px;padding:6px 10px;max-height:220px;overflow:auto}
+.cl-pick legend{font-weight:600;font-size:.9rem;padding:0 4px}
+.cl-pick label,.cl-chk{display:flex;gap:8px;align-items:center;min-height:36px;overflow-wrap:anywhere}
+.cl-count{margin:4px 0;font-weight:600}
+.cl-bad{color:var(--bad,#b42318);font-weight:600}
+.cl-cols{display:grid;gap:6px}
+.cl-col{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:4px 8px;align-items:center}
+.cl-cn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.cl-badge{grid-column:1/-1;font-size:.8rem;color:var(--bad,#b42318)}
+.cl-steps{margin:0;padding-left:20px;display:grid;gap:4px}.cl-steps small{color:var(--soft)}
+.cl-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.cl-scroll{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px}
+.cl-tbl{border-collapse:collapse;font-size:.84rem;min-width:100%}
+.cl-tbl th,.cl-tbl td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}
+.cl-tbl thead th{position:sticky;top:0;background:var(--surface);z-index:1}
+.cl-rn{color:var(--soft);text-align:right!important}
+.cl-x{background:rgba(220,38,38,.14);outline:1px solid rgba(220,38,38,.45);outline-offset:-1px}
+.cl-old{color:var(--soft)}.cl-new{font-weight:600}
+.cl-pf{max-width:320px;margin-bottom:8px}
+.cl-out .sr,.cl-ctl .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:640px){.cl-ctl .btn,.cl-tabs .btn{min-height:44px}.cl-col{grid-template-columns:minmax(0,1fr) 120px}.cl-scroll{max-height:60vh}}
+@media print{.cl-wrap{display:none}}
