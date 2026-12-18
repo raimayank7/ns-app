@@ -69,7 +69,7 @@
     }, function (e) { show(f.name, null, e && e.message === 'scan' ? 'scan' : e && e.message === 'cancel' ? 'cancel' : 'noread'); });
   }
   function start(name, led, x) {
-    ST.name = name; ST.led = led; ST.src = x; ST.chk = L.balanceCheck(led); ST.page = 0;
+    ST.name = name; ST.led = led; ST.src = x; ST.chk = L.balanceCheck(led); ST.page = 0; ST.view = 'ded';
     var info = led.info || {}, side = L.guessSide(led);
     var mine = ME[pkey(info.company)] ? 1 : ME[pkey(info.party)] ? 0 : -1;
     var o = { role: mine === 1 ? (side === 'cr' ? 'mine-pay' : 'mine-get') : (side === 'dr' ? 'their-pay' : 'their-get'), edited: {}, asOf: today(), kinds: {}, lineSec: {} };
@@ -182,15 +182,19 @@
       (C.wrong.length ? '<ul class="lt-ul">' + C.wrong.slice(0, 8).map(function (w) { return '<li>' + esc(t('balrow', { r: w.row, d: d(w.date), a: m(Math.abs(w.shown)), b: m(Math.abs(w.worked)) })) + '</li>'; }).join('') + '</ul>' : '') +
       (C.closingOk === false ? '<p class="callout">' + esc(t('closebad', { a: m(Math.abs(led.closing)), b: m(Math.abs(C.computed)) })) + '</p>' : '') +
       (led.skipped && led.skipped.length ? '<p class="soft">' + esc(t('skipped', { n: led.skipped.length })) + '</p>' : '') + '</div>';
-    h += dedHtml(ST.D);
+    var PG = ['ded', 'gst', 'due'], cur = PG.indexOf(ST.view) < 0 ? 'ded' : ST.view;
+    function tabs() { return '<div class="lt-tabs" role="tablist" aria-label="' + esc(t('pgs')) + '">' + PG.map(function (p, i) { return '<button type="button" role="tab" class="btn sm" id="lt-tab-' + p + '" aria-controls="lt-pg-' + p + '" aria-selected="' + (p === cur) + '" data-ltview="' + p + '">' + esc(t('pg.' + p)) + '</button>'; }).join('') + '</div>'; }
+    function pgOpen(p) { return '<div class="lt-pg" role="tabpanel" id="lt-pg-' + p + '" aria-labelledby="lt-tab-' + p + '"' + (p === cur ? '' : ' hidden') + '>'; }
+    function pgClose(p) { var i = PG.indexOf(p); return '<div class="lt-nav">' + (i > 0 ? '<button type="button" class="btn" data-ltview="' + PG[i - 1] + '">‹ ' + esc(t('pg.' + PG[i - 1])) + '</button>' : '<span></span>') + (i < PG.length - 1 ? '<button type="button" class="btn primary" data-ltview="' + PG[i + 1] + '">' + esc(t('pg.' + PG[i + 1])) + ' ›</button>' : '') + '</div></div>'; }
+    h += tabs() + pgOpen('ded') + dedHtml(ST.D) + pgClose('ded');
     var ev2 = ST.ev2b, nsN = (ST.evNs || []).length;
-    h += '<fieldset class="lt-ev"><legend>' + esc(t(fsrc() === '2b' ? 'evh2b' : 'evhg1')) + '</legend><p class="soft">' + esc(t(fsrc() === '2b' ? 'evl2b' : 'evlg1')) + '</p>' +
+    h += pgOpen('gst') + '<fieldset class="lt-ev"><legend>' + esc(t(fsrc() === '2b' ? 'evh2b' : 'evhg1')) + '</legend><p class="soft">' + esc(t(fsrc() === '2b' ? 'evl2b' : 'evlg1')) + '</p>' +
       '<div class="g1-ctl"><div class="f"><label for="lt-gstin">' + esc(t('gstin')) + '</label><input id="lt-gstin" dir="ltr" maxlength="15" value="' + esc(o.gstin || '') + '" placeholder="' + esc(ST.gstGuess || '03AAAAA9999A1Z5') + '"></div></div>' +
       '<div class="row lt-evrow"><input type="file" id="lt-2b" accept=".json,.xlsx,.xls,application/json" multiple hidden><button type="button" class="btn sm" data-lt="2b" data-ic="upload">' + esc(t(fsrc() === '2b' ? 'add2b' : 'addg1')) + '</button> <span class="soft">' + esc(ev2 ? t(fsrc() === '2b' ? 'got2b' : 'gotg1', { n: ev2.rows.length, m: o.evidence.filter(function (e) { return e.src === fsrc(); }).length, g: g15(o.gstin) || ST.gstGuess || '—' }) : t(fsrc() === '2b' ? 'no2b' : 'nog1')) + '</span></div>' +
-      '<p class="soft">' + esc(nsN ? t('gotns', { n: nsN }) : t('nons')) + '</p>' + reconHtml() + '</fieldset>';
+      '<p class="soft">' + esc(nsN ? t('gotns', { n: nsN }) : t('nons')) + '</p>' + reconHtml() + '</fieldset>' + pgClose('gst');
 
     /* step 3: about the party and the sections */
-    h += '<h3 class="tx-st"><span>3</span><b>' + esc(t('s3')) + '</b></h3><div class="g1-ctl lt-who">' +
+    h += pgOpen('due') + '<h3 class="tx-st"><span>3</span><b>' + esc(t('s3')) + '</b></h3><div class="g1-ctl lt-who">' +
       '<div class="f"><label for="lt-party">' + esc(t('party')) + '</label><input id="lt-party" value="' + esc(o.party) + '"></div>' +
       '<div class="f"><label for="lt-pan">PAN</label><input id="lt-pan" dir="ltr" maxlength="10" value="' + esc(o.pan) + '" placeholder="AAAAA9999A"></div>' +
       '<div class="f"><label for="lt-whotype">' + esc(t('whotype')) + '</label><select id="lt-whotype"><option value="">' + esc(t('frompan')) + '</option><option value="ind"' + (o.who === 'ind' ? ' selected' : '') + '>' + esc(t('ind')) + '</option><option value="oth"' + (o.who === 'oth' ? ' selected' : '') + '>' + esc(t('oth')) + '</option></select></div>' +
@@ -238,7 +242,7 @@
           '<td class="n">' + (l.base ? m(l.base) : '') + '</td><td class="n">' + (l.tdsDue ? '<b>' + m(l.tdsDue) + '</b> <small>' + l.tdsRate + '%</small>' : '') + '</td><td class="n">' + (l.tcsDue ? m(l.tcsDue) : '') + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
       (pages > 1 ? '<p class="tx-pager"><button type="button" class="btn sm" data-ltpg="-1"' + (ST.page ? '' : ' disabled') + '>‹</button> ' + esc(t('pg', { a: ST.page + 1, n: pages })) + ' <button type="button" class="btn sm" data-ltpg="1"' + (ST.page < pages - 1 ? '' : ' disabled') + '>›</button></p>' : '') + '</details>' +
-      '<p class="soft">' + esc(t('rules')) + '</p>';
+      '<p class="soft">' + esc(t('rules')) + '</p>' + pgClose('due');
     out.innerHTML = h;
   }
   /* ---------- the TDS and TCS already deducted: shown at once, no question asked ---------- */
@@ -318,6 +322,7 @@
     if (b.dataset.lt === 'pick') return file.click();
     if (b.dataset.ltsample) return sample(b.dataset.ltsample);
     if (b.dataset.lt) return dl(b.dataset.lt);
+    if (b.dataset.ltview) { ST.view = b.dataset.ltview; out.querySelectorAll('.lt-pg').forEach(function (p) { p.hidden = p.id !== 'lt-pg-' + ST.view; }); out.querySelectorAll('.lt-tabs [data-ltview]').forEach(function (x) { x.setAttribute('aria-selected', x.dataset.ltview === ST.view); }); var tb = out.querySelector('.lt-tabs'); if (tb && tb.getBoundingClientRect().top < 0) tb.scrollIntoView({ block: 'start' }); var ft = out.querySelector('#lt-tab-' + ST.view); if (ft && !b.closest('.lt-tabs')) ft.focus({ preventScroll: true }); return; }
     if (b.dataset.ltm) { ST.mode = b.dataset.ltm; show(ST.name, ST.W); return; }
     if (b.hasAttribute('data-ltpg')) { ST.page += +b.dataset.ltpg; ST.openLines = true; show(ST.name, ST.W); var x = out.querySelector('.lt-lines'); if (x) x.scrollIntoView({ block: 'start' }); }
   });
