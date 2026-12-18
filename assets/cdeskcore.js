@@ -13,7 +13,7 @@
   'use strict';
   var DOCS = ['Sales bills', 'Purchase bills', 'Bank statement', 'Expense bills'];
   var STEPS = ['', 'wait', 'ready', 'filed'];
-  function blank() { return { v: 1, staff: [], clients: [], st: {}, got: {}, fees: [] }; }
+  function blank() { return { v: 1, staff: [], clients: [], st: {}, got: {}, fees: [], notices: [], dsc: [] }; }
   function uid(p) { return (p || 'c') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function pad(n) { return String(n).padStart(2, '0'); }
   function ym(y, m) { var d = new Date(y, m, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
@@ -121,9 +121,33 @@
     Object.keys(D.st).forEach(function (k) { if (k.indexOf(cid + '|') === 0) delete D.st[k]; });
     Object.keys(D.got).forEach(function (k) { if (k.indexOf(cid + '|') === 0) delete D.got[k]; });
     D.fees = D.fees.filter(function (f) { return f.cid !== cid; });
+    D.notices = (D.notices || []).filter(function (n) { return n.cid !== cid; });
+    D.dsc = (D.dsc || []).filter(function (x) { return x.cid !== cid; });
+  }
+  /* notices from the portals: n { id, cid, portal, ref, about, issued, due (reply by), status 'open'|'replied'|'closed', replied, note } */
+  var PORTALS = ['GST', 'Income-tax', 'TDS / TRACES', 'MCA', 'EPFO', 'ESIC', 'Other'];
+  function days(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5); }
+  /* 'done' (replied or closed), 'late' (reply date passed), 'soon' (reply due within 7 days), 'open' */
+  function noticeState(n, today) {
+    if (n.status === 'replied' || n.status === 'closed') return 'done';
+    if (!n.due) return 'open';
+    var d = days(today, n.due);
+    return d < 0 ? 'late' : d <= 7 ? 'soon' : 'open';
+  }
+  /* DSC x { id, cid, holder, kind, till, kept }: 'gone' (expired), 'soon' (within 30 days), 'ok' */
+  function dscState(x, today) {
+    if (!x.till) return 'ok';
+    var d = days(today, x.till);
+    return d < 0 ? 'gone' : d <= 30 ? 'soon' : 'ok';
+  }
+  function alerts(D, today) {
+    var o = { nLate: 0, nSoon: 0, dGone: 0, dSoon: 0 };
+    (D.notices || []).forEach(function (n) { var s = noticeState(n, today); if (s === 'late') o.nLate++; else if (s === 'soon') o.nSoon++; });
+    (D.dsc || []).forEach(function (x) { var s = dscState(x, today); if (s === 'gone') o.dGone++; else if (s === 'soon') o.dSoon++; });
+    return o;
   }
   var API = { DOCS: DOCS, blank: blank, uid: uid, ym: ym, profile: profile, customIn: customIn, dueFor: dueFor, status: status, step: step, overdue: overdue,
               counts: counts, docsOf: docsOf, tick: tick, feeOf: feeOf, feePeriod: feePeriod, billAll: billAll, waNo: waNo, waUrl: waUrl, TEXT: TEXT,
-              fromRows: fromRows, addMany: addMany, removeClient: removeClient };
+              fromRows: fromRows, addMany: addMany, removeClient: removeClient, PORTALS: PORTALS, noticeState: noticeState, dscState: dscState, alerts: alerts, days: days };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.NSDesk = API;
 })(typeof window !== 'undefined' ? window : this);

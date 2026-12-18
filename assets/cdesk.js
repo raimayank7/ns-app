@@ -8,7 +8,13 @@
   if (!NS || !K) return;
   var $ = NS.$, $$ = NS.$$, esc = NS.esc;
   var W = {
-    t_board: 'Monthly board', t_clients: 'Clients', t_docs: 'Documents', t_fees: 'Fees',
+    t_board: 'Monthly board', t_clients: 'Clients', t_docs: 'Documents', t_fees: 'Fees', t_notices: 'Notices', t_dsc: 'DSC',
+    n_add: 'Add a notice', n_portal: 'Portal', n_ref: 'Notice or reference number', n_about: 'About (section, period)', n_issued: 'Issued on', n_due: 'Reply by', n_status: 'Status',
+    n_open: 'Open', n_replied: 'Replied', n_closed: 'Closed', n_late: 'Reply date passed', n_soon: 'Reply due within 7 days', n_done: 'Done', n_mark: 'Mark replied', n_none: 'No notices yet. Add each notice a client gets on any portal, with its reply date.',
+    n_open_only: 'Open only', n_all: 'All notices', n_repdate: 'Replied on', edit: 'Edit', del: 'Delete', del_q: 'Delete this entry?', client: 'Client',
+    d_add: 'Add a DSC', d_holder: 'Holder (name on the DSC)', d_kind: 'Type', d_till: 'Valid till', d_kept: 'Kept with', d_office: 'In the office', d_client: 'With the client',
+    d_gone: 'Expired', d_soon: 'Runs out within 30 days', d_ok: 'Valid', d_none: 'No DSCs yet. Add each client\'s digital signature with its last valid date.', d_sign: 'Signing', d_enc: 'Signing and encryption',
+    a_line: 'Needs a look: {a}', a_nlate1: '1 notice past the reply date', a_nsoon1: '1 notice to reply to within 7 days', a_dgone1: '1 DSC expired', a_dsoon1: '1 DSC runs out within 30 days', a_nlate: '{n} notices past the reply date', a_nsoon: '{n} notices to reply to within 7 days', a_dgone: '{n} DSCs expired', a_dsoon: '{n} DSCs run out within 30 days',
     prev: 'Previous month', next: 'Next month', staff: 'Staff', all: 'Everyone', status: 'Show', s_all: 'All', s_todo: 'Not started',
     s_wait: 'Waiting for client', s_ready: 'Ready to file', s_filed: 'Filed', s_late: 'Late',
     c_due: 'Due this month', c_filed: 'Filed', c_wait: 'Waiting for client', c_ready: 'Ready', c_late: 'Late',
@@ -30,7 +36,7 @@
     of: '{i} of {n}', open_wa: 'Open in WhatsApp', skip: 'Skip', stop: 'Stop',
     f_billed: 'Billed', f_paid: 'Received', f_due: 'Due', f_adv: '{a} paid ahead', f_bill_all: 'Bill this month\'s fees', f_billed_n: '{n} fee bills added for this month.',
     f_none: 'No fees to bill this month (set a fee on each client).', f_add: 'Add an entry', f_kind: 'Entry', k_bill: 'Fee billed', k_paid: 'Payment received',
-    date: 'Date', note: 'Note', f_remind: 'Remind', f_entries: 'Entries', excel: 'Excel', print: 'Print',
+    date: 'Date', note: 'Note', f_remind: 'Remind', f_entries: 'Entries', excel: 'Excel', print: 'Print', lh: 'On my letterhead', lh_title: 'Returns for {m}',
     otp_what: 'Which account?', otp_gst: 'GST', otp_it: 'Income-tax', otp_traces: 'TRACES', otp_epfo: 'EPFO', otp_mca: 'MCA',
     filedate: 'Filed on', arn: 'ARN or acknowledgement (optional)', search: 'Find a client'
   };
@@ -54,16 +60,16 @@
 
   /* ---------- the frame: tabs, month, filters ---------- */
   function render() {
-    var tabs = ['board', 'docs', 'fees', 'clients'];
+    var tabs = ['board', 'docs', 'fees', 'notices', 'dsc', 'clients'];
     box.innerHTML =
       '<div class="cd-tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" class="btn' + (t === tab ? ' primary' : '') + '" aria-selected="' + (t === tab) + '" data-tab="' + t + '">' + esc(T('t_' + t)) + '</button>'; }).join('') + '</div>' +
-      (tab === 'clients' ? '' : '<div class="cd-bar">' +
+      (tab === 'clients' || tab === 'notices' || tab === 'dsc' ? '' : '<div class="cd-bar">' +
         '<button type="button" class="btn sm" data-mon="-1" aria-label="' + esc(T('prev')) + '">‹</button><b class="cd-mon">' + esc(monName()) + '</b><button type="button" class="btn sm" data-mon="1" aria-label="' + esc(T('next')) + '">›</button>' +
         (D.staff.length ? '<label class="cd-f">' + esc(T('staff')) + ' <select data-f="staff"><option value="">' + esc(T('all')) + '</option>' + D.staff.map(function (s) { return '<option' + (F.staff === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></label>' : '') +
         '<label class="cd-f cd-q"><span class="sr">' + esc(T('search')) + '</span><input type="search" data-f="q" placeholder="' + esc(T('search')) + '" value="' + esc(F.q) + '"></label></div>') +
       '<div class="cd-body"></div>';
     var body = $('.cd-body', box);
-    if (tab === 'board') board(body); else if (tab === 'docs') docs(body); else if (tab === 'fees') fees(body); else clients(body);
+    if (tab === 'board') board(body); else if (tab === 'docs') docs(body); else if (tab === 'fees') fees(body); else if (tab === 'notices') notices(body); else if (tab === 'dsc') dscs(body); else clients(body);
   }
   function chips(c) {
     return '<div class="cd-chips">' + [['due', ''], ['filed', 'ok'], ['ready', 'ready'], ['wait', 'wait'], ['late', 'late']].map(function (x) {
@@ -86,9 +92,9 @@
         }).join('') : '<span class="soft">' + esc(T('nodue')) + '</span>') +
         '</td><td class="cd-acts"><button type="button" class="btn sm" data-otp="' + c.id + '">' + esc(T('otp')) + '</button></td></tr>';
     }).join('');
-    body.innerHTML = chips(K.counts(D, all, today)) +
+    body.innerHTML = alertLine() + chips(K.counts(D, all, today)) +
       '<div class="cd-bar"><label class="cd-f">' + esc(T('status')) + ' <select data-f="show">' + ['', 'todo', 'wait', 'ready', 'filed', 'late'].map(function (s) { return '<option value="' + s + '"' + (F.show === s ? ' selected' : '') + '>' + esc(T(s ? 's_' + s : 's_all')) + '</option>'; }).join('') + '</select></label>' +
-      '<span class="soft cd-tip">' + esc(T('tap')) + '</span><span class="cd-sp"></span><button type="button" class="btn sm" data-act="xl-board">' + esc(T('excel')) + '</button><button type="button" class="btn sm" data-act="print">' + esc(T('print')) + '</button></div>' +
+      '<span class="soft cd-tip">' + esc(T('tap')) + '</span><span class="cd-sp"></span><button type="button" class="btn sm" data-act="xl-board">' + esc(T('excel')) + '</button><button type="button" class="btn sm" data-act="print">' + esc(T('print')) + '</button><button type="button" class="btn sm" data-act="lh-board">' + esc(T('lh')) + '</button></div>' +
       '<div class="tbl-wrap"><table class="cd-t"><tbody>' + rows + '</tbody></table></div>';
   }
 
@@ -155,6 +161,81 @@
     document.body.appendChild(dlg);
     dlg.addEventListener('close', function () {
       if (dlg.returnValue === 'ok') { var fd = new FormData(dlg.querySelector('form')); D.fees.push({ id: K.uid('f'), cid: c.id, kind: fd.get('kind'), amt: Math.round(+fd.get('amt') * 100) / 100, date: fd.get('date'), note: String(fd.get('note') || '') }); save(T('saved')); render(); }
+      dlg.remove();
+    });
+    dlg.showModal();
+  }
+
+  /* ---------- notices and DSC (Phase 3: kept here by hand now; the NSBiz Helper can fill them from the portals later) ---------- */
+  function alertLine() {
+    var a = K.alerts(D, NS.today()), parts = [];
+    if (a.nLate) parts.push('<a href="#" data-goto="notices">' + esc(T('a_nlate' + (a.nLate === 1 ? '1' : ''), { n: a.nLate })) + '</a>');
+    if (a.nSoon) parts.push('<a href="#" data-goto="notices">' + esc(T('a_nsoon' + (a.nSoon === 1 ? '1' : ''), { n: a.nSoon })) + '</a>');
+    if (a.dGone) parts.push('<a href="#" data-goto="dsc">' + esc(T('a_dgone' + (a.dGone === 1 ? '1' : ''), { n: a.dGone })) + '</a>');
+    if (a.dSoon) parts.push('<a href="#" data-goto="dsc">' + esc(T('a_dsoon' + (a.dSoon === 1 ? '1' : ''), { n: a.dSoon })) + '</a>');
+    return parts.length ? '<p class="cd-alert">' + T('a_line', { a: parts.join(' · ') }) + '</p>' : '';
+  }
+  function cname(id) { var c = clientById(id); return c ? c.name : '–'; }
+  var NF = { all: false };
+  function notices(body) {
+    var today = NS.today(), q = F.q.toLowerCase(), list = (D.notices || []).filter(function (n) { return (NF.all || K.noticeState(n, today) !== 'done') && (!q || (cname(n.cid) + ' ' + n.ref + ' ' + n.about).toLowerCase().indexOf(q) >= 0); })
+      .sort(function (a, b) { return String(a.due || '9999').localeCompare(String(b.due || '9999')); });
+    body.innerHTML = '<div class="cd-bar"><button type="button" class="btn primary sm" data-act="n-add"' + (D.clients.length ? '' : ' disabled') + '>' + esc(T('n_add')) + '</button>' +
+      '<label class="cd-f"><input type="checkbox" data-nall' + (NF.all ? ' checked' : '') + '> ' + esc(T('n_all')) + '</label><span class="cd-sp"></span><button type="button" class="btn sm" data-act="xl-notices">' + esc(T('excel')) + '</button></div>' +
+      (!D.clients.length ? '<div class="cd-empty"><p>' + esc(T('noclients')) + '</p></div>' : !list.length ? '<div class="cd-empty"><p>' + esc(T('n_none')) + '</p></div>' :
+      '<div class="tbl-wrap"><table class="cd-t cd-list"><thead><tr><th>' + esc(T('client')) + '</th><th>' + esc(T('n_portal')) + '</th><th>' + esc(T('n_ref')) + '</th><th>' + esc(T('n_issued')) + '</th><th>' + esc(T('n_due')) + '</th><th>' + esc(T('n_status')) + '</th><th></th></tr></thead><tbody>' +
+      list.map(function (n) { var st = K.noticeState(n, today);
+        return '<tr><th scope="row">' + esc(cname(n.cid)) + '</th><td>' + esc(n.portal) + '</td><td>' + esc(n.ref) + (n.about ? '<small>' + esc(n.about) + '</small>' : '') + '</td><td>' + esc(n.issued ? NS.fmtDate(n.issued) : '') + '</td><td>' + esc(n.due ? NS.fmtDate(n.due) : '') + '</td>' +
+          '<td><span class="cd-badge b-' + st + '">' + esc(st === 'done' ? T('n_' + (n.status || 'replied')) + (n.replied ? ' ' + NS.fmtDate(n.replied) : '') : T('n_' + st)) + '</span></td>' +
+          '<td class="cd-acts">' + (st !== 'done' ? '<button type="button" class="btn sm" data-nmark="' + n.id + '">' + esc(T('n_mark')) + '</button>' : '') + '<button type="button" class="btn sm" data-nedit="' + n.id + '">' + esc(T('edit')) + '</button></td></tr>'; }).join('') + '</tbody></table></div>');
+  }
+  function noticeForm(n) {
+    var isNew = !n; n = n || { id: K.uid('n'), cid: (visible()[0] || {}).id, portal: 'GST', ref: '', about: '', issued: NS.today(), due: '', status: 'open', replied: '', note: '' };
+    var dlg = NS.el('dialog', { class: 'cd-dlg' });
+    dlg.innerHTML = '<form method="dialog"><h3>' + esc(T(isNew ? 'n_add' : 'edit')) + '</h3>' +
+      '<label>' + esc(T('client')) + ' <select name="cid">' + D.clients.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (c) { return '<option value="' + c.id + '"' + (c.id === n.cid ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></label>' +
+      '<label>' + esc(T('n_portal')) + ' <select name="portal">' + K.PORTALS.map(function (p) { return '<option' + (p === n.portal ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select></label>' +
+      '<label>' + esc(T('n_ref')) + ' <input name="ref" value="' + esc(n.ref) + '" required></label>' +
+      '<label>' + esc(T('n_about')) + ' <input name="about" value="' + esc(n.about) + '"></label>' +
+      '<label>' + esc(T('n_issued')) + ' <input name="issued" type="date" value="' + esc(n.issued) + '"></label>' +
+      '<label>' + esc(T('n_due')) + ' <input name="due" type="date" value="' + esc(n.due) + '"></label>' +
+      '<label>' + esc(T('n_status')) + ' <select name="status">' + ['open', 'replied', 'closed'].map(function (k) { return '<option value="' + k + '"' + (k === n.status ? ' selected' : '') + '>' + esc(T('n_' + k)) + '</option>'; }).join('') + '</select></label>' +
+      '<label>' + esc(T('n_repdate')) + ' <input name="replied" type="date" value="' + esc(n.replied) + '"></label>' +
+      '<label>' + esc(T('note')) + ' <input name="note" value="' + esc(n.note) + '"></label>' +
+      '<div class="btns"><button class="btn primary" value="ok">' + esc(T('save')) + '</button>' + (isNew ? '' : '<button class="btn" value="del" formnovalidate>' + esc(T('del')) + '</button>') + '<button class="btn" value="no" formnovalidate>' + esc(T('cancel')) + '</button></div></form>';
+    document.body.appendChild(dlg);
+    dlg.addEventListener('close', function () {
+      if (dlg.returnValue === 'ok') { var fd = new FormData(dlg.querySelector('form')); ['cid', 'portal', 'ref', 'about', 'issued', 'due', 'status', 'replied', 'note'].forEach(function (k) { n[k] = String(fd.get(k) || '').trim(); });
+        if (n.status !== 'open' && !n.replied) n.replied = NS.today(); if (isNew) D.notices.push(n); save(); render(); }
+      else if (dlg.returnValue === 'del' && confirm(T('del_q'))) { D.notices = D.notices.filter(function (x) { return x.id !== n.id; }); save(); render(); }
+      dlg.remove();
+    });
+    dlg.showModal();
+  }
+  function dscs(body) {
+    var today = NS.today(), q = F.q.toLowerCase(), list = (D.dsc || []).filter(function (x) { return !q || (cname(x.cid) + ' ' + x.holder).toLowerCase().indexOf(q) >= 0; })
+      .sort(function (a, b) { return String(a.till || '9999').localeCompare(String(b.till || '9999')); });
+    body.innerHTML = '<div class="cd-bar"><button type="button" class="btn primary sm" data-act="d-add"' + (D.clients.length ? '' : ' disabled') + '>' + esc(T('d_add')) + '</button><span class="cd-sp"></span><button type="button" class="btn sm" data-act="xl-dsc">' + esc(T('excel')) + '</button></div>' +
+      (!D.clients.length ? '<div class="cd-empty"><p>' + esc(T('noclients')) + '</p></div>' : !list.length ? '<div class="cd-empty"><p>' + esc(T('d_none')) + '</p></div>' :
+      '<div class="tbl-wrap"><table class="cd-t cd-list"><thead><tr><th>' + esc(T('client')) + '</th><th>' + esc(T('d_holder')) + '</th><th>' + esc(T('d_kind')) + '</th><th>' + esc(T('d_till')) + '</th><th>' + esc(T('d_kept')) + '</th><th>' + esc(T('n_status')) + '</th><th></th></tr></thead><tbody>' +
+      list.map(function (x) { var st = K.dscState(x, today);
+        return '<tr><th scope="row">' + esc(cname(x.cid)) + '</th><td>' + esc(x.holder) + '</td><td>' + esc(T(x.kind === 'enc' ? 'd_enc' : 'd_sign')) + '</td><td>' + esc(x.till ? NS.fmtDate(x.till) : '') + '</td><td>' + esc(T(x.kept === 'client' ? 'd_client' : 'd_office')) + '</td>' +
+          '<td><span class="cd-badge b-' + st + '">' + esc(T('d_' + st)) + '</span></td><td class="cd-acts"><button type="button" class="btn sm" data-dedit="' + x.id + '">' + esc(T('edit')) + '</button></td></tr>'; }).join('') + '</tbody></table></div>');
+  }
+  function dscForm(x) {
+    var isNew = !x; x = x || { id: K.uid('d'), cid: (visible()[0] || {}).id, holder: '', kind: 'sign', till: '', kept: 'office' };
+    var dlg = NS.el('dialog', { class: 'cd-dlg' });
+    dlg.innerHTML = '<form method="dialog"><h3>' + esc(T(isNew ? 'd_add' : 'edit')) + '</h3>' +
+      '<label>' + esc(T('client')) + ' <select name="cid">' + D.clients.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (c) { return '<option value="' + c.id + '"' + (c.id === x.cid ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></label>' +
+      '<label>' + esc(T('d_holder')) + ' <input name="holder" value="' + esc(x.holder) + '" required></label>' +
+      '<label>' + esc(T('d_kind')) + ' <select name="kind"><option value="sign"' + (x.kind !== 'enc' ? ' selected' : '') + '>' + esc(T('d_sign')) + '</option><option value="enc"' + (x.kind === 'enc' ? ' selected' : '') + '>' + esc(T('d_enc')) + '</option></select></label>' +
+      '<label>' + esc(T('d_till')) + ' <input name="till" type="date" value="' + esc(x.till) + '" required></label>' +
+      '<label>' + esc(T('d_kept')) + ' <select name="kept"><option value="office"' + (x.kept !== 'client' ? ' selected' : '') + '>' + esc(T('d_office')) + '</option><option value="client"' + (x.kept === 'client' ? ' selected' : '') + '>' + esc(T('d_client')) + '</option></select></label>' +
+      '<div class="btns"><button class="btn primary" value="ok">' + esc(T('save')) + '</button>' + (isNew ? '' : '<button class="btn" value="del" formnovalidate>' + esc(T('del')) + '</button>') + '<button class="btn" value="no" formnovalidate>' + esc(T('cancel')) + '</button></div></form>';
+    document.body.appendChild(dlg);
+    dlg.addEventListener('close', function () {
+      if (dlg.returnValue === 'ok') { var fd = new FormData(dlg.querySelector('form')); ['cid', 'holder', 'kind', 'till', 'kept'].forEach(function (k) { x[k] = String(fd.get(k) || '').trim(); }); if (isNew) D.dsc.push(x); save(); render(); }
+      else if (dlg.returnValue === 'del' && confirm(T('del_q'))) { D.dsc = D.dsc.filter(function (y) { return y.id !== x.id; }); save(); render(); }
       dlg.remove();
     });
     dlg.showModal();
@@ -244,6 +325,14 @@
       rows = [['Client', 'Handled by', 'Work', 'Period', 'Due on', 'Status', 'ARN']];
       visible().forEach(function (c) { K.dueFor(c, view.y, view.m, dueIn).forEach(function (e) { var s = D.st[e.key] || {}; rows.push([c.name, c.owner || '', e.title, e.per, e.date, T('s_' + (s.s || 'todo')), s.arn || '']); }); });
       name = 'client-board-' + mk() + '.xlsx';
+    } else if (kind === 'notices') {
+      rows = [['Client', 'Portal', 'Notice or reference', 'About', 'Issued on', 'Reply by', 'Status', 'Replied on', 'Note']];
+      (D.notices || []).forEach(function (n) { rows.push([cname(n.cid), n.portal, n.ref, n.about, n.issued, n.due, T('n_' + (n.status || 'open')), n.replied, n.note]); });
+      name = 'client-notices-' + NS.today() + '.xlsx';
+    } else if (kind === 'dsc') {
+      rows = [['Client', 'Holder', 'Type', 'Valid till', 'Kept with', 'Status']];
+      (D.dsc || []).forEach(function (x) { rows.push([cname(x.cid), x.holder, T(x.kind === 'enc' ? 'd_enc' : 'd_sign'), x.till, T(x.kept === 'client' ? 'd_client' : 'd_office'), T('d_' + K.dscState(x, NS.today()))]); });
+      name = 'client-dsc-' + NS.today() + '.xlsx';
     } else {
       rows = [['Client', 'Billed', 'Received', 'Due']];
       visible().forEach(function (c) { var f = K.feeOf(D, c.id); rows.push([c.name, f.billed, f.paid, f.due]); });
@@ -255,9 +344,13 @@
   /* ---------- events ---------- */
   function wire() {
     box.addEventListener('click', function (e) {
+      var g = e.target.closest('[data-goto]'); if (g) { e.preventDefault(); tab = g.getAttribute('data-goto'); render(); return; }
       var b = e.target.closest('button,[data-tab]'); if (!b) return;
       var a;
       if ((a = b.getAttribute('data-tab'))) { tab = a; render(); return; }
+      if ((a = b.getAttribute('data-nmark'))) { var nn = D.notices.filter(function (x) { return x.id === a; })[0]; if (nn) { nn.status = 'replied'; nn.replied = NS.today(); save(); render(); } return; }
+      if ((a = b.getAttribute('data-nedit'))) { noticeForm(D.notices.filter(function (x) { return x.id === a; })[0]); return; }
+      if ((a = b.getAttribute('data-dedit'))) { dscForm(D.dsc.filter(function (x) { return x.id === a; })[0]); return; }
       if ((a = b.getAttribute('data-mon'))) { var d = new Date(view.y, view.m + +a, 1); view = { y: d.getFullYear(), m: d.getMonth() }; render(); return; }
       if ((a = b.getAttribute('data-step'))) {
         var s = K.step(D, a, me);
@@ -275,6 +368,17 @@
       if (a === 'add') clientForm(null);
       else if (a === 'print') window.print();
       else if (a === 'xl-board') excel('board');
+      else if (a === 'n-add') noticeForm(null);
+      else if (a === 'd-add') dscForm(null);
+      else if (a === 'xl-notices' || a === 'xl-dsc') excel(a.slice(3));
+      else if (a === 'lh-board' && window.NSReport) {
+        /* the board as one table for the client report pack (lines of the month, in the order of the board) */
+        var trs = [];
+        visible().forEach(function (c) { K.dueFor(c, view.y, view.m, dueIn).forEach(function (e) { var s = D.st[e.key] || {}, late = K.overdue(D, e, NS.today()); trs.push('<tr><td>' + esc(c.name) + '</td><td>' + esc(e.title) + '</td><td>' + esc(e.per) + '</td><td>' + esc(NS.fmtDate(e.date)) + '</td><td>' + esc(T('s_' + (s.s || 'todo'))) + (late ? ' (' + esc(T('s_late')) + ')' : '') + '</td><td>' + esc(s.arn || '') + '</td></tr>'); }); });
+        var box = document.createElement('div');
+        box.innerHTML = '<h2>' + esc(T('lh_title', { m: monName() })) + '</h2><table><thead><tr><th>Client</th><th>Work</th><th>Period</th><th>Due on</th><th>Status</th><th>ARN</th></tr></thead><tbody>' + trs.join('') + '</tbody></table>';
+        NSReport.open(box, T('lh_title', { m: monName() }));
+      }
       else if (a === 'xl-fees') excel('fees');
       else if (a === 'bill-all') { var n = K.billAll(D, view.y, view.m, NS.today()); if (n) save(T('f_billed_n', { n: n })); else NS.toast(T('f_none')); render(); }
       else if (a === 'remind-all') sequence(visible().filter(function (c) { return !c.off; }).map(function (c) { return { c: c, text: remindText(c) }; }).filter(function (x) { return x.text; }));
@@ -282,6 +386,7 @@
     box.addEventListener('change', function (e) {
       var t = e.target, f = t.getAttribute('data-f');
       if (f && f !== 'q') { F[f] = t.value; render(); return; }
+      if (t.hasAttribute('data-nall')) { NF.all = t.checked; render(); return; }
       if (t.hasAttribute('data-got')) { K.tick(D, t.getAttribute('data-got'), mk(), t.value, t.checked); save(); render(); return; }
       if (t.hasAttribute('data-me')) { me = t.value.trim(); try { localStorage.setItem('ns-cdesk-me', me); } catch (er) {} return; }
       if (t.hasAttribute('data-staff')) { D.staff = t.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean); save(T('saved')); render(); return; }
