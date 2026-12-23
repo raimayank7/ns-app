@@ -1,7 +1,7 @@
 {
-  "version": "0.3.3",
+  "version": "0.3.4",
   "download": "https://app.niveshsahayak.in/desktop/",
   "download_x64": "https://github.com/raimayank7/ns-desktop-releases/releases/latest/download/NSBiz-Setup.exe",
   "download_x86": "https://github.com/raimayank7/ns-desktop-releases/releases/latest/download/NSBiz-Setup-x86.exe",
-  "notes": "Nine theme packs, print designs and envelope printing, and much faster with years of bills."
+  "notes": "About, Report a problem, What's new after an update, a Download / Later / Skip window for new versions, a new icon, sharp text at 125 % and 150 %, and today's App pages."
 }
