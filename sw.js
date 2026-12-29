@@ -1,14 +1,18 @@
-const CACHE = 'ns-app-85d874d9a7';
-const SHELL = ["/", "/assets/b-slip.8c0be0ba91.css", "/assets/b-core.cee46f2eb0.js", "/assets/b-store.acdbe95353.js", "/assets/books.js?v=127d3ac089", "/assets/xlsx.js?v=1433e62b5b", "/assets/tally.js?v=0e19932c25", "/assets/acct.js?v=74872c0977", "/assets/cashare.js?v=c7cf4d6b68", "/assets/caui.js?v=b89018e749", "/assets/rpcore.js?v=e20c35ac90", "/assets/pmforms.js?v=bc331e94da"];
-const WARM = ["/do/billing/", "/assets/b-phonesize-t.95b6d9e844.css", "/assets/b-store-do.6c1fb3e246.js", "/do/quotation/", "/assets/b-phonesize-t.42683bc090.css", "/assets/b-store-do.dd2d08e339.js", "/do/proforma/", "/assets/b-phonesize-t.902aa4f14c.css", "/do/sales-order/", "/assets/b-phonesize-t.682daba5e7.css", "/do/challan/", "/assets/b-phonesize-t.1a5683530d.css", "/assets/b-store-do.7d622278c9.js", "/do/purchase-order/", "/assets/b-phonesize-t.3604d27e3f.css", "/do/self-invoice/", "/assets/b-phonesize-t.8dd3a3c551.css", "/do/credit-note/", "/assets/b-phonesize-t.15863cf8d9.css", "/do/debit-note/", "/assets/b-intbulk-t.94efe6ab86.css", "/assets/b-store-do.661d025aad.js", "/do/receipt/", "/assets/b-rcptbulk-t.b018532c5a.css", "/assets/b-store-do.77f2b707c9.js", "/do/voucher/", "/assets/b-phonesize-t.2ba6ab41a3.css", "/assets/b-store-do.efc9158245.js", "/do/cash-memo/", "/assets/b-phonesize-t.fbc4b231ae.css", "/do/rent-receipt/", "/assets/b-phonesize-t.1e060e6b5a.css", "/do/salary-slip/", "/assets/b-salbulk-t.c7a58860e3.css", "/assets/b-store-do.5206eeaa6d.js", "/do/petty-cash/", "/assets/b-phonesize-t.7dc0a93eac.css", "/do/my/", "/assets/b-acx.d600c1ea88.css", "/assets/b-store-do.15311f33ce.js"], LGROUPS = ["store-do.780e340d8e", "store-do.8576ebc230", "store-do.8e1daf8716", "store-do.aac552a515", "store-do.c48d035f1d", "store-do.f4b890a155"];
+const CACHE = 'ns-app-48ab792689';
+const SHELL = ["/", "/assets/b-slip.8c0be0ba91.css", "/assets/b-core.cee46f2eb0.js", "/assets/b-store.75e57a890d.js", "/assets/books.js?v=127d3ac089", "/assets/xlsx.js?v=1433e62b5b", "/assets/tally.js?v=0e19932c25", "/assets/acct.js?v=74872c0977", "/assets/cashare.js?v=c7cf4d6b68", "/assets/caui.js?v=b89018e749", "/assets/rpcore.js?v=e20c35ac90", "/assets/pmforms.js?v=bc331e94da"];
+const WARM = ["/do/billing/", "/assets/b-phonesize-t.95b6d9e844.css", "/assets/b-store-do.6dac1b6622.js", "/do/quotation/", "/assets/b-phonesize-t.42683bc090.css", "/assets/b-store-do.062cdd46e3.js", "/do/proforma/", "/assets/b-phonesize-t.902aa4f14c.css", "/do/sales-order/", "/assets/b-phonesize-t.682daba5e7.css", "/do/challan/", "/assets/b-phonesize-t.1a5683530d.css", "/assets/b-store-do.8f9d173204.js", "/do/purchase-order/", "/assets/b-phonesize-t.3604d27e3f.css", "/do/self-invoice/", "/assets/b-phonesize-t.8dd3a3c551.css", "/do/credit-note/", "/assets/b-phonesize-t.15863cf8d9.css", "/do/debit-note/", "/assets/b-intbulk-t.94efe6ab86.css", "/assets/b-store-do.f42cd02cc5.js", "/do/receipt/", "/assets/b-rcptbulk-t.b018532c5a.css", "/assets/b-store-do.a9ea7a37ef.js", "/do/voucher/", "/assets/b-phonesize-t.2ba6ab41a3.css", "/assets/b-store-do.3d4951cb8e.js", "/do/cash-memo/", "/assets/b-phonesize-t.fbc4b231ae.css", "/do/rent-receipt/", "/assets/b-phonesize-t.1e060e6b5a.css", "/do/salary-slip/", "/assets/b-salbulk-t.c7a58860e3.css", "/assets/b-store-do.7c5468e4e6.js", "/do/petty-cash/", "/assets/b-phonesize-t.7dc0a93eac.css", "/do/my/", "/assets/b-acx.d600c1ea88.css", "/assets/b-store-do.1913348258.js"], LGROUPS = ["store-do.780e340d8e", "store-do.8576ebc230", "store-do.8e1daf8716", "store-do.aac552a515", "store-do.c48d035f1d", "store-do.f4b890a155"];
 const slow = () => { const c = self.navigator && navigator.connection; return !!c && (c.saveData || /2g/.test(c.effectiveType || '')); };
 const keep = (c, list) => Promise.allSettled(list.map(u => c.match(u).then(m => m || c.add(u))));
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).then(() => slow() ? 0 : keep(c, WARM))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('ns-') && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
+/* the browser loads it itself (address + ?nosw=1, which this worker leaves alone); core.js removes the mark from the address */
+const MISS = u => '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Opening…</title>' +
+  '<script>location.replace(' + JSON.stringify(u.pathname + (u.search ? u.search + "&" : "?") + "nosw=1" + u.hash) + ')<\/script>' +
+  '<p style="font:16px system-ui,sans-serif;margin:20vh auto;max-width:30em;padding:0 20px">Opening the page… <a href="' + u.pathname + '?nosw=1">Tap here</a> if it does not open.</p>';
 const langDone = {};
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
-  if (r.method !== 'GET') return;
+  if (r.method !== 'GET' || u.searchParams.has('nosw')) return;
   if (u.origin !== location.origin) {
     if (/fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|assets\.niveshsahayak\.in/.test(u.host))
       e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { const c = res.clone(); caches.open(CACHE).then(x => x.put(r, c)); return res; })));
@@ -17,7 +21,10 @@ self.addEventListener('fetch', e => {
   if (r.mode === 'navigate' || u.pathname.endsWith('.html') || u.pathname.endsWith('/')) {
     const key = u.origin + u.pathname, net = fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(CACHE).then(x => x.put(key, c)); } return res; });
     e.respondWith(caches.match(key).then(saved => {
-      if (!saved) return net.catch(() => u.pathname.startsWith('/do/') ? Response.error() : caches.match('/'));
+      /* a page never saved before that cannot be fetched: try once more, then say so plainly. Before 29 Dec 2026 it showed the home page under
+         the asked-for address, so a sponsor offer page opened as the promo home page (owner screenshot) */
+      if (!saved) return net.catch(() => new Promise(ok => setTimeout(ok, 1200)).then(() => fetch(r))).catch(() => u.pathname.startsWith('/do/') ? Response.error() :
+        u.pathname === '/' ? caches.match('/') : new Response(MISS(u), { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
       return Promise.race([net.catch(() => saved), new Promise(ok => setTimeout(() => ok(saved), 2500))]);
     }));
     e.waitUntil(net.then(() => 0, () => 0));
