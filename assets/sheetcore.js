@@ -17,7 +17,7 @@
     return r2(n(l.charge));
   }
   function isEmpty(mode, l) {
-    var k = mode === 'taxi' ? ['desc', 'km', 'amt', 'extra'] : mode === 'travel' ? ['desc', 'base', 'svc'] : ['ref', 'to', 'charge', 'cod', 'n'];
+    var k = mode === 'taxi' ? ['desc', 'km', 'amt', 'extra'] : mode === 'travel' ? ['desc', 'ref', 'base', 'svc', 'comm'] : ['ref', 'to', 'charge', 'cod', 'n'];
     return !k.some(function (f) { return String(l[f] == null ? '' : l[f]).trim() !== ''; });
   }
   /* the money of one sheet. Taxable value, GST as typed, total, what is due, own profit, COD to hand over */
@@ -65,7 +65,13 @@
     var rows = Object.keys(g).sort().map(function (k) { var s = g[k]; Object.keys(s).forEach(function (f) { if (f !== 'k') s[f] = r2(s[f]); }); s.codHold = r2(s.cod - s.handed); s.profit = mode === 'travel' ? r2(s.svc + s.comm) : null; return s; });
     var t = { items: 0, km: 0, parcels: 0, amount: 0, svc: 0, comm: 0, cod: 0, handed: 0 };
     rows.forEach(function (s) { Object.keys(t).forEach(function (f) { t[f] += s[f]; }); }); Object.keys(t).forEach(function (f) { t[f] = r2(t[f]); }); t.codHold = r2(t.cod - t.handed);
-    var costs = 0; sheets(docs, who, mode, from, to).forEach(function (d) { costs += calc(d).costs; }); t.costs = r2(costs);
+    /* a sheet's costs follow its lines into their months, in proportion to the line amounts */
+    var costs = 0; sheets(docs, who, mode, '', '').forEach(function (d) {
+      var o = calc(d); if (!o.costs) return;
+      if (!o.rows.length) { if (inRange(d.date, from, to)) costs += o.costs; return; }
+      var sum = o.rows.reduce(function (a, r) { return a + r.amt; }, 0);
+      o.rows.forEach(function (r) { if (inRange(r.l.date || d.date, from, to)) costs += o.costs * (sum ? r.amt / sum : 1 / o.rows.length); });
+    }); t.costs = r2(costs);
     t.profit = mode === 'taxi' ? r2(t.amount - t.costs) : mode === 'travel' ? r2(t.svc + t.comm) : null;
     return { rows: rows, total: t };
   }

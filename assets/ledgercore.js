@@ -211,9 +211,10 @@
   /* does the running balance add up? opening + debits - credits line by line against the Balance column, and the closing balance */
   L.balanceCheck = function (led) {
     var o = { ok: true, wrong: [], closingOk: null, computed: 0, hasBal: false }, b = led.opening || 0;
+    var signed = (led.lines || []).some(function (l) { return l.bal != null && l.bal < 0; });
     (led.lines || []).forEach(function (l) {
       b = r2(b + l.dr - l.cr);
-      if (l.bal != null) { o.hasBal = true; if (Math.abs(Math.abs(l.bal) - Math.abs(b)) > 0.5 || (Math.abs(b) > 0.5 && Math.abs(l.bal) > 0.5 && Math.sign(l.bal) !== Math.sign(b) && /dr|cr/i.test(String(l.bal)) )) { o.wrong.push({ row: l.row, date: l.date, shown: l.bal, worked: b }); b = l.bal; } }
+      if (l.bal != null) { o.hasBal = true; if (Math.abs(Math.abs(l.bal) - Math.abs(b)) > 0.5 || (Math.abs(b) > 0.5 && Math.abs(l.bal) > 0.5 && Math.sign(l.bal) !== Math.sign(b) && (signed || /dr|cr/i.test(String(l.bal))) )) { o.wrong.push({ row: l.row, date: l.date, shown: l.bal, worked: b }); b = l.bal; } }
     });
     o.computed = b;
     if (led.closing != null) o.closingOk = Math.abs(Math.abs(led.closing) - Math.abs(b)) <= 0.5;
@@ -229,16 +230,20 @@
   var NOTE = /debit note|credit note|\bd\.?n\.?\b|\bc\.?n\.?\b|return|rate diff|discount|short supply|rebate/;
   /* a TDS or TCS entry: the word, or the section the books name the ledger after: "393(1)-8(ii)", "TDS 194Q", "194C", "206C(1)", "394(1)" */
   var TDSW = /\btds\b|tax deducted|\b393\s*\(|\b392\s*\(|\b19[2-4](?:-?[a-z]{1,2})?\b/;
+  /* the Particulars (the other ledger) names a TDS entry; a narration only when it starts as one: "Paid after deducting TDS" or
+     "invoice no 194" further along is not a deduction */
+  var TDSN = /^(being\s+)?(amount\s+(of\s+)?)?(tds\b|tax deducted\b|39[23]\s*\(|19[2-4](?:-?[a-z]{1,2})?\b)/;
+  function isTds(l) { return TDSW.test(key(l.party)) || TDSN.test(key(l.narr)); }
   var TCSW = /\btcs\b|tax collected|\b394\s*\(|\b206\s*-?c/;
   var GSTW = /\b(cgst|sgst|igst|utgst)\b|\b(input|output)\s+(c|s|i)?gst\b|\bgst\s+(input|output|payable|receivable)\b/;
   L.kindOf = function (l, billSide) {
     var t = key([l.party, l.vtype, l.narr].join(' ')), side = l.cr > 0 ? 'cr' : 'dr';
     var pt = key(l.party + ' ' + l.narr);
     if (TCSW.test(pt)) return 'tcs';
-    if (TDSW.test(pt)) return 'tds';
+    if (isTds(l)) return 'tds';
     if (/opening balance|closing balance|round ?off only/.test(t)) return 'skip';
     /* a GST line of its own (Tally / Busy / Marg print the CGST, SGST or IGST of a bill on its own line when the party's account carries it) */
-    if (GSTW.test(key(l.party + ' ' + l.narr)) && !/purchase|sale/.test(key(l.party))) return 'gst';
+    if (GSTW.test(key(l.party || l.narr)) && !/purchase|sale/.test(key(l.party))) return 'gst';
     if (side === billSide) return PAY.test(t) && !/purchase|sale|invoice|bill/.test(key(l.vtype)) ? 'refund' : 'bill';
     return NOTE.test(t) ? 'note' : 'pay';
   };
@@ -247,7 +252,7 @@
      written, the bill it was cut against (Tally's Agst Ref), amount. A deduction reversed (on the other side to most of them) counts minus.
      Totals by month, by quarter (Apr-Jun, Jul-Sep, Oct-Dec, Jan-Mar: the periods of the TDS statements and Form 168 / 26AS), by section, in all. */
   L.deducted = function (led) {
-    var rows = (led.lines || []).map(function (l) { var t = key(l.party + ' ' + l.narr); return TCSW.test(t) ? Object.assign({ kind: 'TCS' }, l) : TDSW.test(t) ? Object.assign({ kind: 'TDS' }, l) : null; }).filter(Boolean);
+    var rows = (led.lines || []).map(function (l) { var t = key(l.party + ' ' + l.narr); return TCSW.test(t) ? Object.assign({ kind: 'TCS' }, l) : isTds(l) ? Object.assign({ kind: 'TDS' }, l) : null; }).filter(Boolean);
     var side = {}; rows.forEach(function (r) { var k = r.kind + (r.cr ? 'cr' : 'dr'); side[k] = (side[k] || 0) + 1; });
     rows.forEach(function (r) { var mine = r.cr ? 'cr' : 'dr', other = mine === 'cr' ? 'dr' : 'cr'; r.amt = r2(r.cr || r.dr); r.sign = (side[r.kind + mine] || 0) >= (side[r.kind + other] || 0) ? 1 : -1; r.net = r2(r.amt * r.sign);
       r.section = s(String(r.party || '').replace(/^(to|by)\s+/i, '')); r.q = T.fy(r.date).label + ' Q' + T.quarterOf(r.date); });
@@ -439,10 +444,22 @@
     /* notes after a TCS bill: TCS on the net amount (a return of scrap takes its TCS back) */
     order.forEach(function (l) { if (l.kind === 'note' && l.tcsId && L.tcs(l.tcsId) && !(o.decl && /^[1-5]$/.test(L.tcs(l.tcsId)[3]))) { l.tcsRate = L.tcsRate(l.tcsId, pan); l.tcsDue = -Math.round(l.amt * l.tcsRate / 100 + 1e-9); } });
 
+    /* a reversed deduction (a TDS line on the bills' side, a TCS line on the other side) takes the earlier entry back: the one of the same
+       amount first, else the latest ones; what was entered again later keeps its own date */
+    function netted(kind, plus) {
+      var got = [], back = [];
+      order.forEach(function (l) { if (l.kind === kind) ((l.side === billSide) === plus ? got : back).push({ id: l.id, date: l.date, amt: l.amt, i: l.i }); });
+      back.forEach(function (b) {
+        var before = got.filter(function (g) { return g.amt > 0.004 && g.date <= b.date; }).reverse();
+        var same = before.filter(function (g) { return Math.abs(g.amt - b.amt) <= 0.004; })[0], left = b.amt;
+        (same ? [same] : before.concat(got.filter(function (g) { return g.date > b.date; }))).forEach(function (g) { var t = Math.min(g.amt, left); g.amt = r2(g.amt - t); left = r2(left - t); });
+      });
+      return got.filter(function (g) { return g.amt > 0.004; }).map(function (g) { return { id: g.id, date: g.date, amt: g.amt }; });
+    }
     var tds = L.match(order.filter(function (l) { return l.tdsDue > 0; }).map(function (l) { return { id: l.id, date: l.date, amt: l.tdsDue, sec: l.sec }; }),
-      order.filter(function (l) { return l.kind === 'tds'; }).map(function (l) { return { id: l.id, date: l.date, amt: l.amt }; }), asOf, 1);
+      netted('tds', false), asOf, 1);
     var tcs = L.match(order.filter(function (l) { return l.tcsDue > 0; }).map(function (l) { return { id: l.id, date: l.date, amt: l.tcsDue, sec: l.tcsId }; }),
-      order.filter(function (l) { return l.kind === 'tcs'; }).map(function (l) { return { id: l.id, date: l.date, amt: l.amt }; }).concat(order.filter(function (l) { return l.tcsDue < 0; }).map(function (l) { return { id: l.id, date: l.date, amt: -l.tcsDue, note: 1 }; })), asOf, 1);
+      netted('tcs', true).concat(order.filter(function (l) { return l.tcsDue < 0; }).map(function (l) { return { id: l.id, date: l.date, amt: -l.tcsDue, note: 1 }; })), asOf, 1);
     var out = { lines: lines, order: order, tds: tds, tcs: tcs, asOf: asOf, billSide: billSide, payer: o.payer || (billSide === 'cr' ? 'owner' : 'party') };
     out.totals = {
       taxed: r2(order.reduce(function (a, l) { return a + (l.taxed || 0); }, 0)), base: r2(order.reduce(function (a, l) { return a + (l.base || 0); }, 0)),
@@ -489,8 +506,8 @@
       var b = B(per(l.date));
       if (l.taxed) b.taxed = r2(b.taxed + l.taxed); if (l.base) b.base = r2(b.base + l.base);
       if (l.tdsDue) { b.tdsDue = r2(b.tdsDue + l.tdsDue); var k = l.sec; var x = b.secs[k] || (b.secs[k] = { base: 0, due: 0 }); x.base = r2(x.base + (l.tdsBase || l.base)); x.due = r2(x.due + l.tdsDue); }
-      if (l.kind === 'tds') b.tdsIn = r2(b.tdsIn + l.amt);
-      if (l.kind === 'tcs') b.tcsIn = r2(b.tcsIn + l.amt);
+      if (l.kind === 'tds') b.tdsIn = r2(b.tdsIn + (l.side === W.billSide ? -l.amt : l.amt));
+      if (l.kind === 'tcs') b.tcsIn = r2(b.tcsIn + (l.side === W.billSide ? l.amt : -l.amt));
       if (l.tcsDue) { b.tcsDue = r2(b.tcsDue + l.tcsDue); b.tcsBase = r2(b.tcsBase + (l.tcsDue > 0 ? l.amt : -l.amt)); }
     });
     W.tds.rows.forEach(function (r) { var b = B(per(r.date)); if (r.short) b.tdsShort = r2(b.tdsShort + r.amt); else if (r.months) b.tdsLate = r2(b.tdsLate + r.amt); b.tdsInt = r2(b.tdsInt + r.int); });

@@ -83,6 +83,7 @@
         var a = num(cell(r, map, 'amt')), k = classify(cell(r, map, 'desc'));
         L.raw = a; L.net = a;
         if (k === 'other') L.other = a; else L[k] = Math.abs(a);
+        L.kind = k;
       } else {
         ['sale', 'ret', 'comm', 'ship', 'fee', 'gstfee', 'tcs', 'tds'].forEach(function (f) { L[f] = Math.abs(num(cell(r, map, f))); });
         if (map.net != null && s(cell(r, map, 'net')) !== '') { L.net = num(cell(r, map, 'net')); L.raw = L.net; }
@@ -91,6 +92,8 @@
       }
       out.lines.push(L);
     });
+    var CUT = /^(comm|ship|fee|gstfee|tcs|tds)$/;
+    if (out.mode === 'long' && out.lines.some(function (L) { return CUT.test(L.kind) && L.raw < 0; })) out.lines.forEach(function (L) { if (CUT.test(L.kind)) L[L.kind] = -L.raw; });
     return out;
   }
 
@@ -142,8 +145,8 @@
     var res = orders.map(function (o) {
       var id = key(o.order).replace(/\s+/g, ''), how = '', hit = null, nt = null;
       if (id.length >= 6) {
-        hit = (sIx[id] || []).filter(function (d) { return !used[d.id]; })[0] || null; if (hit) how = 'id';
-        nt = (nIx[id] || []).filter(function (d) { return !usedN[d.id]; })[0] || null;
+        hit = (sIx[id] || []).filter(function (d) { return !used[d.id]; })[0] || null; if (hit) { how = 'id'; used[hit.id] = 1; }
+        nt = (nIx[id] || []).filter(function (d) { return !usedN[d.id]; })[0] || null; if (nt) usedN[nt.id] = 1;
       }
       return { o: o, doc: hit, how: how, note: nt };
     });

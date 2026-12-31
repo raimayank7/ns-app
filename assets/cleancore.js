@@ -111,7 +111,7 @@
   function valid(y, m, d) { if (m < 1 || m > 12 || d < 1) return false; var dt = new Date(Date.UTC(y, m - 1, d)); return dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d; }
   function iso(y, m, d) { return valid(y, m, d) ? y + '-' + p2(m) + '-' + p2(d) : null; }
   function year(y) { y = +y; return y < 100 ? (y < 70 ? 2000 + y : 1900 + y) : y; }
-  function serial(n) { var dt = new Date(Date.UTC(1899, 11, 30) + Math.round(+n) * 864e5); return dt.toISOString().slice(0, 10); }
+  function serial(n) { var dt = new Date(Date.UTC(1899, 11, 30) + Math.floor(+n) * 864e5); return dt.toISOString().slice(0, 10); }
   function parseDate(v, order, o) {
     var x = s(v).trim().replace(/\s+/g, ' '); if (!x) return null;
     order = order || 'auto';

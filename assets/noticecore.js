@@ -139,7 +139,7 @@
       else if (!P.length) t = out[gi];
       else if (pt && out[+pt - 1]) t = out[+pt - 1];
       else {
-        var K = kindOf(g.topic), best = -1;
+        var K = kindOf(g.topic), best = -Infinity;
         out.forEach(function (p, i) { var sc = (K && K.words.test(key(p.text)) ? 2 : 0) + (p.amt && Math.abs(Math.abs(p.amt) - Math.abs(g.diff)) <= 1 ? 3 : 0) - p.groups.length * 0.1; if (sc > best) { best = sc; t = p; } });
       }
       t.groups.push(gi);

@@ -26,7 +26,7 @@
   function amount(c) {
     if (typeof c === 'number') return { v: isFinite(c) ? c : 0, side: '', ok: isFinite(c) };
     var s = t(c); if (!s) return { v: 0, side: '', ok: true };
-    var side = /\bdr\.?\s*$/i.test(s) || /^dr\.?\b/i.test(s) ? 'dr' : /\bcr\.?\s*$/i.test(s) || /^cr\.?\b/i.test(s) ? 'cr' : '';
+    var side = /(?<![a-z])dr\.?\s*$/i.test(s) || /^dr\.?(?![a-z])/i.test(s) ? 'dr' : /(?<![a-z])cr\.?\s*$/i.test(s) || /^cr\.?(?![a-z])/i.test(s) ? 'cr' : '';
     var neg = /^\(.*\)$/.test(s.replace(/\s*(dr|cr)\.?\s*$/i, '')) || /^-/.test(s.replace(/^[^\d(-]*/, ''));
     var x = s.replace(/(dr|cr)\.?/gi, '').replace(/[₹,\s]|rs\.?|inr/gi, '').replace(/[()]/g, '').replace(/^-/, '');
     if (!/^\d*\.?\d+$/.test(x)) return { v: 0, side: '', ok: false };

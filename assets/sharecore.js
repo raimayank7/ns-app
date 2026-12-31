@@ -97,7 +97,8 @@
       if (!opt.pass) return Promise.resolve({ ok: false, err: 'needpass' });
       if (!canCrypt()) return Promise.resolve({ ok: false, err: 'nocrypto' });
       step = key(opt.pass, bytes.subarray(0, 16)).then(function (k) { return G.crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(16, 28) }, k, bytes.subarray(28)); })
-        .then(function (ab) { return inflate(new Uint8Array(ab)); }, function () { throw new Error('pass'); });
+        .then(function (ab) { var u = new Uint8Array(ab); return Promise.resolve().then(function () { return inflate(u); }).catch(function () { return u; }); },   /* plain: locked without packing */
+          function () { throw new Error('pass'); });
     } else step = flag === 'z' ? inflate(bytes) : Promise.resolve(bytes);
     return step.then(function (raw) {
       var env;
@@ -174,7 +175,7 @@
       if ((m = /^\s*Name\s*:\s*(.+)$/i.exec(ln))) out.name = m[1].trim();
       else if ((m = /^\s*Note\s*:\s*(.+)$/i.exec(ln))) out.note = m[1].trim();
       else if ((m = /^\s*Prices\s*:\s*(incl|plus)/i.exec(ln))) out.gm = m[1].toLowerCase();
-      else if ((m = /^\s*\d+[.)]\s*(.+?)\s+x\s*([\d.,]+)\s*([^\d@=\s][^@=]*?)?\s*(?:@\s*[₹]?\s*([\d.,]+))?\s*(?:=\s*[₹]?\s*([\d.,]+))?\s*$/.exec(ln))) {
+      else if ((m = /^\s*\d+[.)]\s*(.+)\s+x\s*([\d.,]+)\s*([^\d@=\s][^@=]*?)?\s*(?:@\s*[₹]?\s*([\d.,]+))?\s*(?:=\s*[₹]?\s*([\d.,]+))?\s*$/.exec(ln))) {
         var q = num(m[2]), rate = m[4] != null ? num(m[4]) : 0, amt = m[5] != null ? num(m[5]) : r2(q * rate);
         if (!rate && q) rate = r2(amt / q);
         out.items.push({ desc: m[1].trim(), qty: q, unit: (m[3] || '').trim(), rate: rate, amount: amt });

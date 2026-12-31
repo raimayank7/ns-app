@@ -55,7 +55,7 @@
   var SETS = { pay: [PAY], fee: [FEE] };
   var FIXED = {}; FEE.cols.forEach(function (c) { FIXED[c.k] = 1; });
   /* a fee head column: any heading that is not a known field, a total or a serial number */
-  var NOT_HEAD = /^(s\.?\s*no\.?|sr\.?\s*no\.?|sl\.?\s*no\.?|#|no\.?|total|grand total|total fee|total fees|net|net fee|payable|total payable|balance|balance due|due|dues|gst|tax|remark)$/i;
+  var NOT_HEAD = /^(s\.?\s*no\.?|sr\.?\s*no\.?|sl\.?\s*no\.?|#|no\.?|total|grand total|total fee|total fees|net|net fee|payable|total payable|balance|balance due|due|dues|gst|tax|remark|age|d ?o ?b|date of birth|birth ?date)$/i;
 
   function T(s) { return String(s == null ? '' : s).trim(); }
   function key(s) { return T(s).toLowerCase().replace(/\s+/g, ' '); }
@@ -107,7 +107,7 @@
     });
     var D = TP().readAs(book, SETS[kind], opts), rows = D[kind] || [], heads = [];
     D.totals = [];
-    rows = rows.filter(function (o) { if (/^(grand\s*|sub\s*-?\s*)?totals?(\s|:|$)/i.test(T(o.name)) || (!T(o.name) && /total/i.test(Object.keys(o).map(function (k) { return k[0] === '_' ? '' : o[k]; }).join(' ')))) { D.totals.push(o._r); return false; } return true; });
+    rows = rows.filter(function (o) { if (/^(grand\s*|sub\s*-?\s*)?totals?(\s*$|\s*[:(\-–=]|\s+(amount|amt|received|receipts?|collections?|collected|fees?|paid|payments?|rs|inr|of|for)\b|\s*₹)/i.test(T(o.name)) || (!T(o.name) && /total/i.test(Object.keys(o).map(function (k) { return k[0] === '_' ? '' : o[k]; }).join(' ')))) { D.totals.push(o._r); return false; } return true; });
     if (kind === 'fee') {
       /* fee heads as their own columns: the columns read() did not take, whose heading is a name and that hold amounts */
       D.found.forEach(function (f) {
@@ -118,14 +118,14 @@
         (f.heads || []).forEach(function (h, i) {
           if (used[i] || !T(h) || NOT_HEAD.test(T(h).replace(/[.:()]/g, ' ').replace(/\s+/g, ' ').trim()) || /^\d+$/.test(T(h))) return;
           var any = false;
-          for (var r = f.headRow + 1; r < sh.rows.length && !any; r++) { var v = T((sh.rows[r] || [])[i]); if (v && num(v) > 0 && /^[\s₹rRsS.,\-()\d]+$/.test(v)) any = true; }
+          for (var r = f.headRow + 1; r < sh.rows.length && !any; r++) { var v = T((sh.rows[r] || [])[i]); if (v && num(v) > 0 && /^[\s₹rRsS.,\-()\d]+$/.test(v) && !/\d[-.]\d+[-.]\d/.test(v)) any = true; }
           if (any) cols.push([i, T(h)]);
         });
         f.feeCols = cols.map(function (c) { return c[1]; });
         rows.forEach(function (o) {
           if (o._s !== f.name) return;
           var row = sh.rows[o._r - 1] || [];
-          o._heads = cols.map(function (c) { return { desc: c[1], amt: num(row[c[0]]) }; }).filter(function (x) { return x.amt; });
+          o._heads = cols.map(function (c) { return { desc: c[1], amt: num(row[c[0]]), neg: TP().amt(row[c[0]]).v < 0 }; }).filter(function (x) { return x.amt; });
         });
         cols.forEach(function (c) { if (heads.indexOf(c[1]) < 0) heads.push(c[1]); });
       });
@@ -147,7 +147,7 @@
       var groups = [], byK = {};
       rows.forEach(function (e) {
         if (has(e.head)) {
-          var k = [key(e.name), key(e.cls), key(e.roll), T(e.mFrom), T(e.date), T(e.no)].join('|');
+          var k = [key(e.name), key(e.cls), key(e.sec), key(e.roll), T(e.mFrom), T(e.date), T(e.no)].join('|');
           if (byK[k]) { byK[k]._more.push(e); return; }
           e._more = []; byK[k] = e;
         }
@@ -166,7 +166,7 @@
       L.phone = ph; L.email = em; L.name = name; L.date = date; L.mode = mode;
       var d = { type: kind === 'fee' ? 'fee' : 'receipt', no: T(e.no), date: date, mode: mode, ref: T(e.ref), notes: T(e.notes), buyer: { name: name, addr: T(e.addr), phone: ph || T(e.phone), gstin: T(e.gstin).toUpperCase(), pan: '' } };
       if (kind === 'pay') {
-        var amt = r2(num(e.amount));
+        var sa = TP().amt(e.amount), amt = sa.v > 0 ? r2(sa.v) : 0;   /* (200), -200: not money received */
         if (!(amt > 0)) L.errs.push(has(e.amount) ? ['badamt', { v: T(e.amount) }] : ['noamt']);
         Object.assign(d, { kind: 'pay', amount: String(amt || ''), refDate: TP().date(e.refDate), bank: T(e.bank), against: T(e.against), purpose: T(e.purpose), tds: num(e.tds) ? String(r2(num(e.tds))) : '', balance: num(e.balance) ? String(r2(num(e.balance))) : '' });
         if (d.mode === 'cheque' && !d.ref) L.warn.push(['nochq']);
@@ -183,11 +183,17 @@
         else if (num(e.amount)) lines0 = [{ desc: 'Tuition fee', amt: r2(num(e.amount)) }];
         else if (num(e.paid)) lines0 = [{ desc: 'Fees', amt: r2(num(e.paid)) }];
         else lines0 = [];
+        var minus = [e].concat(e._more || []).map(function (x) { return x.amount; }).filter(function (v) { return TP().amt(v).v < 0; });
+        if (minus.length || (e._heads || []).some(function (x) { return x.neg; })) L.errs.push(['badamt', { v: T(minus[0] || '-') }]);
         if (!lines0.length) L.errs.push(['nofee']);
         if (e._more && e._more.length) L.joined = e._more.length + 1;
         Object.assign(d, { cls: T(e.cls), sec: T(e.sec), roll: T(e.roll), guardian: T(e.guardian), session: T(e.session), mFrom: mf, mTo: mt || mf,
           lines: lines0.map(function (x) { return { desc: x.desc, amt: String(x.amt) }; }), conc: num(e.conc) ? String(r2(num(e.conc))) : '', prev: num(e.prev) ? String(r2(num(e.prev))) : '',
           paid: has(e.paid) ? String(r2(num(e.paid))) : '', gst: opts.gst || 'ex', incl: opts.incl !== false });
+        if (e._more && e._more.length) ['conc', 'prev', 'paid'].forEach(function (f) {
+          var v = [e].concat(e._more).filter(function (x) { return has(x[f]); });
+          if (v.length) d[f] = String(r2(v.reduce(function (s, x) { return s + num(x[f]); }, 0)));
+        });
         var o = feeSums(d);
         if (!(o.paid > 0) && !L.errs.length) L.errs.push(['nopaid']);
         if (o.paid > o.payable + 0.005) L.errs.push(['paidmore', { p: o.paid, d: o.payable }]);
@@ -200,7 +206,7 @@
     });
     /* the same person, amount and date twice in one file: often the same line copied */
     var seen = {};
-    lines.forEach(function (L) { var k = key(L.name) + '|' + L.amt + '|' + L.date + '|' + key(L.d.ref); if (seen[k]) L.warn.push(['twice', { r: seen[k] }]); else seen[k] = L.row; });
+    lines.forEach(function (L) { var k = key(L.name) + '|' + key(L.d.sec) + '|' + L.amt + '|' + L.date + '|' + key(L.d.ref); if (seen[k]) L.warn.push(['twice', { r: seen[k] }]); else seen[k] = L.row; });
     number(lines, opts);
     lines.forEach(function (L) { L.ok = !L.errs.length; });
     return lines;

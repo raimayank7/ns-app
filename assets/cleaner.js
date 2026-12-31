@@ -79,7 +79,9 @@
       return 0;
     }
     function open(raw, name) {
-      raw = (raw || []).filter(function (r, i) { return i < 15 || r.some(function (x) { return String(x).trim(); }); });
+      /* only the empty rows at the end are dropped, so row numbers stay those of the sheet */
+      raw = (raw || []).slice();
+      while (raw.length && !raw[raw.length - 1].some(function (x) { return String(x).trim(); })) raw.pop();
       if (!raw.length) { say('nothing', null, true); return; }
       S.raw = raw; S.name = name || 'cleaned'; S.hr = guessHead(raw); S.hist = []; S.over = {}; S.tab = 'table';
       S.base = C.toGrid(raw, S.hr);

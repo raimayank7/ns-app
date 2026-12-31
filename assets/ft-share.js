@@ -89,7 +89,13 @@
   };
   /* a safe path inside a chosen folder: no "..", no drive letters, no odd characters */
   P.safeParts = function (name) {
-    return String(name).split('/').map(function (s) { return s.replace(/[<>:"|?*\u0000-\u001f]/g, '_').replace(/^\.+$/, '').trim(); }).filter(Boolean);
+    return String(name).split('/').map(function (s) { return s.replace(/[<>:"|?*\u0000-\u001f]/g, '_').trim().replace(/^\.+$/, '').trim(); }).filter(Boolean);
+  };
+  /* a name not yet used in a chosen folder: a.txt, then a (2).txt */
+  P.freeName = function (dir, name) {
+    var base = P.safeParts(name).pop() || 'file';
+    function tryN(n) { var nm = n ? P.numbered(base, n) : base; return dir.getFileHandle(nm).then(function () { return n > 200 ? nm : tryN(n ? n + 1 : 2); }, function () { return nm; }); }
+    return tryN(0);
   };
   P.dosTime = function (d) {
     d = d || new Date(); if (d.getFullYear() < 1980) d = new Date(1980, 0, 1);
@@ -1145,7 +1151,7 @@
     }
     function recvStart(i) {
       var R = SD.recv; if (!R || !R.on || !R.files[i]) return; R.cur = i; R.parts = []; R.got = 0;
-      if (R.dir) { var name = P.safeParts(R.files[i].name).pop() || 'file'; R.wq = R.wq.then(function () { return R.dir.getFileHandle(name, { create: true }); }).then(function (h) { return h.createWritable(); }).then(function (w) { R.w = w; }); }
+      if (R.dir) { R.wq = R.wq.then(function () { return P.freeName(R.dir, R.files[i].name); }).then(function (nm) { R.files[i].saved = nm; return R.dir.getFileHandle(nm, { create: true }); }).then(function (h) { return h.createWritable(); }).then(function (w) { R.w = w; }); }
     }
     function recvChunk(buf) {
       var R = SD.recv; if (R.cur < 0) return;
@@ -1440,14 +1446,9 @@
       var R = s.recv; if (!R || R.on) return;
       dirOk().then(function (ok) { R.dir = ok ? T.dir : null; R.on = true; R.t0 = Date.now(); s.stage = 'recv'; s.prog = []; draw(s); dcSend(s, { t: 'accept' }); });
     }
-    function freeName(dir, name) {
-      var base = P.safeParts(name).pop() || 'file';
-      function tryN(n) { var nm = n ? P.numbered(base, n) : base; return dir.getFileHandle(nm).then(function () { return n > 200 ? nm : tryN(n ? n + 1 : 2); }, function () { return nm; }); }
-      return tryN(0);
-    }
     function rStart(s, i) {
       var R = s.recv; if (!R || !R.on || !R.files[i]) return; R.cur = i; R.parts = []; R.got = 0;
-      if (R.dir) R.wq = R.wq.then(function () { return freeName(R.dir, R.files[i].name); }).then(function (nm) { R.files[i].saved = nm; return R.dir.getFileHandle(nm, { create: true }); }).then(function (h) { return h.createWritable(); }).then(function (w) { R.w = w; });
+      if (R.dir) R.wq = R.wq.then(function () { return P.freeName(R.dir, R.files[i].name); }).then(function (nm) { R.files[i].saved = nm; return R.dir.getFileHandle(nm, { create: true }); }).then(function (h) { return h.createWritable(); }).then(function (w) { R.w = w; });
     }
     function chunk(s, buf) {
       var R = s.recv; if (R.cur < 0) return;
@@ -1473,7 +1474,7 @@
         if (p !== 'granted') return;
         var L = s.recv.files.filter(function (f) { return f.blob && f.ok && !f.saved; });
         busy(btn, true, 'Saving…');
-        return L.reduce(function (pr, f) { return pr.then(function () { return freeName(T.dir, f.name).then(function (nm) { return T.dir.getFileHandle(nm, { create: true }).then(function (h) { return h.createWritable(); }).then(function (w) { return w.write(f.blob).then(function () { return w.close(); }); }).then(function () { f.saved = nm; }); }); }); }, Promise.resolve())
+        return L.reduce(function (pr, f) { return pr.then(function () { return P.freeName(T.dir, f.name).then(function (nm) { return T.dir.getFileHandle(nm, { create: true }).then(function (h) { return h.createWritable(); }).then(function (w) { return w.write(f.blob).then(function () { return w.close(); }); }).then(function () { f.saved = nm; }); }); }); }, Promise.resolve())
           .then(function () { busy(btn, false); draw(s); NS.toast('Saved into the folder ' + T.dir.name + '.'); });
       }, function () {});
     }

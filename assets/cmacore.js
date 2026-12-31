@@ -89,7 +89,8 @@
     var b = calc(Y[base]), sch = schedule(rep.tl || {}), share = function (k) { return b.sales ? b[k] / b.sales : 0; };
     var g = n(P.growth) / 100, wcr = n(P.wcrate) / 100, dr = n(P.deprate) / 100, tr = n(P.taxrate) / 100, ti = 0;
     var dd = { rm: n(P.rmdays), fg: n(P.fgdays), wip: n(P.wipdays), debtors: n(P.debtordays), creditors: n(P.creditordays) };
-    ['rm', 'fg', 'wip', 'debtors', 'creditors'].forEach(function (k) { if (!P[k + 'days'] && P[k + 'days'] !== 0) dd[k] = b.days[k] || 0; });
+    var typed = { debtors: 'debtor', creditors: 'creditor' };   /* the boxes are called debtordays and creditordays */
+    ['rm', 'fg', 'wip', 'debtors', 'creditors'].forEach(function (k) { var v = P[(typed[k] || k) + 'days']; if (!v && v !== 0) dd[k] = b.days[k] || 0; });
     var prev = b;
     for (var i = base + 1; i < Y.length; i++) {
       var y = Y[i], s = sch.years[ti] || { int: 0, prin: 0, close: 0 }, capex = n(y.capex), capin = n(y.capin), newfa = ti === 0 ? n((rep.cost || {}).fa) : 0;

@@ -49,6 +49,7 @@
     tol = tol == null ? 1 : +tol;
     var GA = group(A, mA), GB = group(B, mB), used = {}, out = [];
     function nameOf(k) { return k.indexOf('N:') === 0 ? k.slice(2) : ''; }
+    Object.keys(GA).forEach(function (k) { if (GB[k]) used[GB[k].key] = 1; });
     Object.keys(GA).forEach(function (k) {
       var a = GA[k], b = GB[k];
       if (!b) { var kn = key(a.name); Object.keys(GB).some(function (j) { if (used[j]) return false; var bn = nameOf(j) || key(GB[j].name); if (bn && kn && (bn === kn || (bn.length > 3 && kn.indexOf(bn) >= 0) || (kn.length > 3 && bn.indexOf(kn) >= 0))) { b = GB[j]; k = j; return true; } return false; }); }

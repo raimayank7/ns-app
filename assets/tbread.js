@@ -177,7 +177,8 @@
     rows = rows || [];
     var L = heads(rows), probs = [];
     if (L && ('dr' in L.map || 'bal' in L.map)) {
-      var lines = [], grp = '', pend = null;
+      var lines = [], grp = '', pend = null, dropped = [];
+      var settle = function () { if (pend && pend.used && pend.net) dropped.push({ line: pend.line, at: pend.at, upto: lines.length }); };
       for (var r = L.row + 1; r < rows.length; r++) {
         var x = rows[r] || [], nm = t(x[L.map.name]);
         if (!nm) continue;
@@ -193,7 +194,7 @@
         if (isTot) continue;
         if (!g && isGroupName(nm)) {   /* a group heading: its own amount is used only when no ledger follows it */
           if (pend && !pend.used && pend.net) lines.push(pend.line);
-          grp = nm; pend = { used: false, net: net, line: { name: nm, group: nm, net: r2(net || 0), row: r + 1, isGroup: 1 } };
+          settle(); grp = nm; pend = { used: false, at: lines.length, net: net, line: { name: nm, group: nm, net: r2(net || 0), row: r + 1, isGroup: 1 } };
           continue;
         }
         if (!net && !t(x['dr' in L.map ? L.map.dr : L.map.bal])) continue;
@@ -201,6 +202,15 @@
         lines.push({ name: nm, group: g || grp, net: r2(net || 0), row: r + 1 });
       }
       if (pend && !pend.used && pend.net) lines.push(pend.line);
+      settle();
+      /* a flat trial balance (no Group column): "Purchases" and "Sales" are ledgers, not headings, when only with them does it balance */
+      var tot = function (a) { return a.reduce(function (s, x) { return s + (x.line || x).net; }, 0); };
+      if (!('group' in L.map) && dropped.length && Math.abs(tot(lines)) > 1 && Math.abs(tot(lines) + tot(dropped)) <= 1) {
+        dropped.reverse().forEach(function (h) {
+          for (var i = h.at; i < h.upto; i++) if (lines[i].group === h.line.name) lines[i].group = '';
+          lines.splice(h.at, 0, { name: h.line.name, group: '', net: h.line.net, row: h.line.row });
+        });
+      }
       lines.forEach(function (l) { l.mov = l.net; });
       return { mode: 'tb', periods: [{ label: name || 'Trial balance', fy: yearOf(name), lines: lines }], probs: probs, headRow: L.row + 1, heads: L.heads, map: L.map };
     }

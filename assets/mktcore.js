@@ -23,7 +23,7 @@
   function r2(n) { return Math.round((+n + Number.EPSILON) * 100) / 100; }
   function num(v) {
     if (typeof v === 'number') return isFinite(v) ? v : 0;
-    var t = s(v), neg = /^\(.*\)$/.test(t) || /^-/.test(t);
+    var t = s(v).replace(/(rs|inr)\.?/gi, ''), neg = /^\s*\(.*\)\s*$/.test(t) || /^[^0-9.]*-/.test(t);
     t = t.replace(/[^0-9.]/g, '');
     var n = parseFloat(t);
     return isFinite(n) ? (neg ? -n : n) : 0;

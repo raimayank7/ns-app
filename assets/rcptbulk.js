@@ -267,7 +267,7 @@
         '<div class="row">' + (l.phone ? '<button type="button" class="btn primary" data-s="wa">' + esc(L('open_wa')) + '</button>' : '') + (l.email ? '<button type="button" class="btn' + (l.phone ? '' : ' primary') + '" data-s="mail">' + esc(L('open_mail')) + '</button>' : '') +
           '<button type="button" class="btn" data-s="pdf">' + esc(L('this_pdf')) + '</button><button type="button" class="btn" data-s="copy">' + esc(L('copytext')) + '</button><button type="button" class="btn" data-s="skip">' + esc(L('skip')) + '</button></div></div>';
     }
-    function count(k) { return Object.keys(ST.sent).filter(function (n) { return ST.sentHow[n] === k; }).length; }
+    function count(k) { return Object.keys(ST.sentHow).filter(function (n) { return ST.sentHow[n] === k; }).length; }
     ST.sentHow = ST.sentHow || {};
     dlg.onclick = function (e) {
       var b = e.target.closest('[data-s]'); if (!b) return;

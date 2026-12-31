@@ -17,7 +17,7 @@
   var PCOLS = [['name', /^(name|party|party name|customer|supplier|vendor|firm|company|buyer|seller|account)/], ['gstin', /gstin|gst no|gst number|gstn/], ['phone', /phone|mobile|contact|cell|whatsapp/],
     ['email', /e-?mail/], ['addr', /address|addr/], ['city', /^city|town/], ['state', /^state/], ['pin', /pin|postal|zip/]];
   var ICOLS = [['desc', /^(item|description|product|particulars|name|goods|service)/], ['hsn', /hsn|sac/], ['unit', /^(unit|uom|qty unit)/],
-    ['prate', /purchase|cost|buy/], ['rate', /rate|price|mrp|amount|sale/], ['gst', /gst ?%|tax ?%|gst rate|^gst$|^tax$/]];
+    ['prate', /purchase|cost|buy/], ['gst', /gst ?%|tax ?%|gst rate|^gst$|^tax$/], ['rate', /rate|price|mrp|amount|sale/]];
   function mapCols(head, cols) {
     var out = {}, used = {};
     head.forEach(function (h, i) { var k = key(h); cols.some(function (c) { if (!used[c[0]] && c[1].test(k)) { out[i] = c[0]; used[c[0]] = 1; return true; } return false; }); });

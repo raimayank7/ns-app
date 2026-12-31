@@ -167,9 +167,9 @@
       var P = x.pay, sel = $('[data-mk-bill="' + i + '"]', out), b = sel && sel.value ? byId[sel.value] : null;
       if (!b || P.refund || H['gw|' + P.id]) return;
       paid[P.id] = 1;
-      var amt = Math.min(P.amount, b.left);
+      var amt = Math.min(P.amount, b.left); b.left = r2(b.left - amt);   /* the next payment for this bill gets what remains */
       jobs.push({ type: 'receipt', app: 1, kind: 'pay', no: P.id, date: P.date, seller: me, buyer: { name: b.party, addr: '', phone: '', gstin: '', pan: '' },
-        amount: P.amount, tds: '', mode: 'bank', bacct: bank, ref: nm + ' ' + P.id + (P.utr ? ', UTR ' + P.utr : ''), against: b.no, purpose: '', alloc: [{ id: b.id, no: b.no, amt: amt }],
+        amount: P.amount, tds: '', mode: 'bank', bacct: bank, ref: nm + ' ' + P.id + (P.utr ? ', UTR ' + P.utr : ''), against: b.no, purpose: '', alloc: amt > 0 ? [{ id: b.id, no: b.no, amt: amt }] : [],
         paper: 'a4', design: 'classic', copies: 1, total: P.amount, gw: { src: src, id: P.id, utr: P.utr || '' } });
       n.r++;
     });

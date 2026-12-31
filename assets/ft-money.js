@@ -230,12 +230,12 @@
   /* bank rate from rbirates.js (NSRbi): the rate in force today and the day it started */
   C.MSME = (function () { var R = root.NSRbi, x = R && R.rateOn('bank'); return x ? { bankRate: x.rate, rateDate: x.from, seen: R.SEEN } : { bankRate: 5.75, rateDate: '2026-10-07', seen: '2026-11-23' }; })();
   /* the day interest starts: agreed 'none' -> appointed day (the day after the 15 days that follow acceptance); agreed n days (<=45)
-     -> that date; agreed above 45 -> 45 days from acceptance */
+     -> the day after that date (s.16); agreed above 45 -> the day after 45 days from acceptance */
   C.msmeStart = function (accepted, agreed) {
     if (!okDate(accepted)) return '';
     var a = parseInt(agreed, 10);
     if (!(a > 0)) return addDays(accepted, 16);
-    return addDays(accepted, Math.min(a, 45));
+    return addDays(accepted, Math.min(a, 45) + 1);   /* interest runs from the day after the agreed day */
   };
   /* o { amount, start (first day of interest), paid (date paid), bankRate } -> monthly rests, compound; days after the last full month
      at the same rate, simple, on the balance */

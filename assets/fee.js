@@ -35,7 +35,9 @@
       var last = {};
       all.filter(function (x) { return x.type === 'fee' && String(x.seller && x.seller.name || '').trim().toLowerCase() === who; }).forEach(function (x) {
         var k = String(x.buyer.name || '').trim().toLowerCase() + '|' + String(x.cls || '').trim().toLowerCase();
-        if (!last[k] || (x.mTo || x.mFrom || x.date) > (last[k].mTo || last[k].mFrom || last[k].date) || x.date > last[k].date) last[k] = x;
+        /* the receipt that pays furthest; the date only decides between two for the same month */
+        var cov = function (r) { return r.mTo || r.mFrom || r.date; };
+        if (!last[k] || cov(x) > cov(last[k]) || (cov(x) === cov(last[k]) && x.date > last[k].date)) last[k] = x;
       });
       var now = ym(NS.today()), rows = Object.keys(last).map(function (k) { return last[k]; }).sort(function (a, b) { return String(a.cls).localeCompare(String(b.cls), 'en', { numeric: true }) || String(a.buyer.name).localeCompare(String(b.buyer.name)); });
       $('[data-dues]', dlg).innerHTML = rows.length ? '<table class="day"><thead><tr><th>' + esc(t('fe.student')) + '</th><th>' + esc(t('fe.cls')) + '</th><th>' + esc(t('fe.upto')) + '</th><th>' + esc(t('fe.bal')) + '</th><th></th></tr></thead><tbody>' + rows.map(function (x) {

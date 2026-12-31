@@ -140,8 +140,11 @@
         var cut = false;
         ['party', 'item'].forEach(function (k) {
           var list = Array.isArray(m[k]) ? m[k] : [];
+          /* every group above one that stays must stay too */
+          var need = {}, up = function (id) { for (var g = id; g && !need[g]; g = (list.filter(function (x) { return x.id === g; })[0] || {}).under) need[g] = 1; };
+          list.forEach(function (x) { if (!x.sample) up(x.id); }); keep[k].forEach(up);
           m[k] = list.filter(function (g) {
-            var drop = g.sample && keep[k].indexOf(g.id) < 0 && !list.some(function (x) { return x.under === g.id && !x.sample; });
+            var drop = g.sample && !need[g.id];
             if (drop) cut = true;
             return !drop;
           });

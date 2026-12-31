@@ -108,7 +108,7 @@
     for (var i = L.row + 1; i < rows.length; i++) {
       var r = rows[i] || [], line = i + 1, all = r.map(t).join(' ');
       if (!all.trim()) continue;
-      if (/^(grand\s*)?total|closing balance|^carried over|^brought forward/i.test(get(r, 'sup') || get(r, 'part') || get(r, 'date') || r.map(t).filter(Boolean)[0] || '')) continue;
+      if (/^(grand\s*|sub[\s-]*)?total(\s*:|\s*$|\s+(for|of|amount)\b)|closing balance|^carried over|^brought forward/i.test(get(r, 'sup') || get(r, 'part') || get(r, 'date') || r.map(t).filter(Boolean)[0] || '')) continue;
       if (L.kind === 'sup') {
         var nm = get(r, 'name'); if (!nm) { out.skip.push({ file: name, row: line, why: 'No supplier name.' }); continue; }
         var sz = size(get(r, 'size')), ud = M.udyam(get(r, 'udyam'));

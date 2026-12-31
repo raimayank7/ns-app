@@ -66,6 +66,7 @@
   /* deductee type typed in the file -> 'ind' (individual or HUF: the lower rate for contractors) / 'oth' / '' (not given) */
   F.who = function (txt) {
     var l = key(txt); if (!l) return '';
+    if (/association of persons|body of individuals|artificial|juridical|\baop\b|\bboi\b|\bajp\b/.test(l)) return 'oth';
     if (/individual|huf|proprietor|person|^p$|^h$/.test(l)) return 'ind';
     if (/company|firm|llp|partnership|trust|society|aop|boi|government|co-?op|local|others?|^c$|^f$/.test(l)) return 'oth';
     return '';

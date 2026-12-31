@@ -99,10 +99,10 @@
       filtered().forEach(function (r) { out.push([r.st.name, r.st.cls, r.st.sec, r.st.roll, r.st.guardian, r.st.phone, r.billed, r.paid, r.balance, r.overdue]); });
       csvOut('student-fee-dues-' + asOf + '.csv', out);
     });
-    pane.addEventListener('click', function (e) {
+    pane.onclick = function (e) {
       var c = e.target.closest && e.target.closest('[data-fe-collect]'); if (c) collect(c.getAttribute('data-fe-collect'));
       var h = e.target.closest && e.target.closest('[data-fe-hist]'); if (h) history(h.getAttribute('data-fe-hist'));
-    });
+    };
   }
 
   /* ---------- collect: choose the charges, the money, then the fee receipt maker ---------- */
@@ -156,7 +156,7 @@
     $('[data-fe-exp]', pane).addEventListener('click', function () {
       csvOut('students-' + NS.today() + '.csv', [F.COLS].concat(STUDENTS.map(function (s) { var c = s.conc || {}; return [s.name, s.cls, s.sec, s.roll, s.adm, s.guardian, s.phone, s.joined, s.transport ? s.transport.route : '', c.type || '', c.v || '', c.why || '']; })));
     });
-    pane.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-fe-edit]'); if (b) studentForm(STUDENTS.filter(function (s) { return s.id === b.getAttribute('data-fe-edit'); })[0]); });
+    pane.onclick = function (e) { var b = e.target.closest && e.target.closest('[data-fe-edit]'); if (b) studentForm(STUDENTS.filter(function (s) { return s.id === b.getAttribute('data-fe-edit'); })[0]); };
   }
   function studentForm(s) {
     var n = !s, c = (s && s.conc) || {}, tr = (s && s.transport) || {};

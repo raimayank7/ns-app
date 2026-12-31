@@ -160,7 +160,7 @@
   /* Lines to tell the user on opening: urgent and soon lines not told today. told = { id: 'yyyy-mm-dd' } */
   function remind(list, told, today, max) {
     var pick = list.filter(function (x) { return x.sev <= 1 && (told || {})[x.id] !== today; });
-    return pick.slice(0, max || 3);
+    return pick.slice(0, max == null ? 3 : max);
   }
   /* A calendar file the phone's own calendar can alarm from even when the browser is closed: bill due dates and tax dates. */
   function ics(entries, stamp) {

@@ -475,7 +475,7 @@
     fields: [fld('emp', 'Employer: name', { req: 1 }), fld('name', 'Employee: name', { req: 1, me: 'name' }), fld('code', 'Employee code or PAN', { me: 'pan' }), fld('fy', 'Financial year', { ph: '2026-27', def: 'fy', req: 1 }), fld('addr', 'Address of the rented house', { type: 'area', req: 1 }), fld('rent', 'Rent paid per month (₹)', { type: 'num', req: 1 }),
       fld('ll', 'Landlord: name', { req: 1 }), fld('laddr', 'Landlord: address', { type: 'area' }), fld('lpan', 'Landlord: PAN', { pan: 1 }), fld('rel', 'Landlord is related to the employee?', { type: 'select', opts: [['no', 'No'], ['yes', 'Yes (written below)']] }), fld('relw', 'Relation', {}), fld('sign', 'Name of the person signing', { req: 1, me: 'name' })],
     body: function (v) {
-      var yr = Math.round((+v.rent || 0) * 12);
+      var yr = Math.round(nn(v.rent) * 12);   /* '15,000' is fifteen thousand */
       return { rows: [['To', v.emp], ['Employee', [v.name, v.code].filter(Boolean).join(', ')], ['Financial year', v.fy], ['Rented house', v.addr], ['Rent per month (₹)', v.rent], ['Rent for the year (₹)', yr || ''], ['Landlord', [v.ll, v.laddr].filter(Boolean).join(', ')], ['Landlord PAN', up(v.lpan)], ['Related to employee', v.rel === 'yes' ? (s(v.relw) || 'Yes') : 'No']],
         paras: ['I, ' + (v.sign || '____') + ', declare that I paid rent of ₹' + (v.rent || '____') + ' a month for the house mentioned above during the financial year ' + (v.fy || '____') + ', and that I live in it.',
           yr > 100000 && !up(v.lpan) ? 'The landlord\'s PAN is not filled in; it is needed when the yearly rent is above ₹1,00,000.' : 'The landlord\'s details are given above.',

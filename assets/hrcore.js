@@ -214,7 +214,7 @@
   function nextRef(used, fy) {
     var pre = 'HR/' + fy + '/', max = 0;
     (used || []).forEach(function (r) { if (String(r).indexOf(pre) === 0) { var x = parseInt(String(r).slice(pre.length), 10); if (x > max) max = x; } });
-    return pre + ('00' + (max + 1)).slice(-3);
+    return pre + String(max + 1).padStart(3, '0');
   }
   var API = { TPL: TPL, EMP: EMP, GROUPS: GROUPS, NOTE: NOTE, letter: letter, text: text, nextRef: nextRef, rows: rows, inWords: inWords, fdate: fdate, money: money };
   root.NSHr = API;

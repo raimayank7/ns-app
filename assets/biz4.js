@@ -116,9 +116,9 @@
   function mname(ym) { var m = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']; return m[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4); }
   function change(p) { return p == null ? '<span class="soft">no sales to compare</span>' : '<span class="pill ' + (p >= 0 ? 'ok' : p <= -15 ? 'bad' : 'warn') + '">' + (p >= 0 ? '+' : '') + Math.round(p) + '%</span>'; }
   function bhcHtml() {
+    if (!(window.NSHome && NSHome.monthly)) return head(A.T('bhc'), 'This card needs the My day part of NSBiz, which is not on this page.');
     var C = A.data(), H = X.health({ docs: C.doc, items: C.item || [], biz: A.bizName(), today: NS.today(), monthly: window.NSHome && NSHome.monthly,
       profit: window.NSAcct && NSAcct.profit, movement: window.NSStock && NSStock.movement }), S = H.sales;
-    if (!(window.NSHome && NSHome.monthly)) return head(A.T('bhc'), 'This card needs the My day part of NSBiz, which is not on this page.');
     var gp = H.gp;
     return head(A.T('bhc'), 'One page on how the business is doing, worked out from what is entered in NSBiz. It only reads your books; nothing is changed or sent.', '<button type="button" class="btn sm" data-bhprint>Print</button>') +
       '<div class="bhc">' +

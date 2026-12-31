@@ -783,7 +783,8 @@
       var W = P.src.width, H = P.src.height, w = warp(P.src, P.q.map(function (p) { return [p[0] * (W - 1), p[1] * (H - 1)]; }), P.shape);
       if (!w) { NS.toast('Those corners do not make a page. Put each marker on its own corner.', 'bad'); return; }
       var out = filterOf(w, P.filter), rec = { src: P.src, q: P.q, filter: P.filter, shape: P.shape, out: out, thumb: fitCanvas(out, 300).toDataURL('image/jpeg', 0.7) };
-      if (P.edit != null) SC.pages[P.edit] = rec; else SC.pages.push(rec);
+      if (P.edit != null) { var at = SC.pages.indexOf(P.edit); if (at >= 0) SC.pages[at] = rec; }   /* deleted meanwhile: it stays deleted */
+      else SC.pages.push(rec);
       SC.filter = P.filter; SC.shape = P.shape; paintList(); next();
     }
     onFiles(n, '#fz-sc-file', function (files) {
@@ -808,7 +809,7 @@
     $('[data-skip]', n).addEventListener('click', next);
     list.addEventListener('click', function (e) {
       var b = e.target.closest('[data-s]'); if (!b) return; var k = +b.getAttribute('data-k'), s = b.getAttribute('data-s'), l = SC.pages;
-      if (s === 'x') l.splice(k, 1); else if (s === 'ed') { var p = l[k]; if (SC.cur && SC.cur.edit == null) queue.unshift(SC.cur); SC.cur = { src: p.src, q: p.q.map(function (x) { return x.slice(); }), filter: p.filter, shape: p.shape, edit: k }; editPaint(); ed.scrollIntoView({ block: 'nearest' }); return; }
+      if (s === 'x') l.splice(k, 1); else if (s === 'ed') { var p = l[k]; if (SC.cur && SC.cur.edit == null) queue.unshift(SC.cur); SC.cur = { src: p.src, q: p.q.map(function (x) { return x.slice(); }), filter: p.filter, shape: p.shape, edit: p }; editPaint(); ed.scrollIntoView({ block: 'nearest' }); return; }
       else { var j = s === 'up' ? k - 1 : k + 1, t = l[k]; l[k] = l[j]; l[j] = t; }
       paintList();
     });

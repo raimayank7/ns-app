@@ -105,7 +105,10 @@
       if (!d || d.type !== 'fee') return;
       var mine = d.studentId ? d.studentId === st.id : (key(d.buyer && d.buyer.name) === n && (!d.cls || !st.cls || key(d.cls) === key(st.cls)) && d.date >= from && d.date <= to);
       if (!mine) return;
-      if (Array.isArray(d.pay) && d.pay.length) d.pay.forEach(function (p) { keyed[p.k] = r2((keyed[p.k] || 0) + num(p.amt)); });
+      if (Array.isArray(d.pay) && d.pay.length) d.pay.forEach(function (p) {
+        var m = String(p.k).split('|')[0];
+        if (/^\d{4}-\d\d$/.test(m) && ms.indexOf(m) < 0) return;   /* paid for a month of another session */
+        keyed[p.k] = r2((keyed[p.k] || 0) + num(p.amt)); });
       else loose = r2(loose + num(d.total != null && d.total !== '' ? d.total : d.paid));
     });
     return { keyed: keyed, loose: loose };

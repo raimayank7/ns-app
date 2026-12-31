@@ -39,7 +39,8 @@
   function age(from, to) {
     var a = pd(from), b = pd(to); if (!a || !b || b < a) return null;
     var y = b.getUTCFullYear() - a.getUTCFullYear(), m = b.getUTCMonth() - a.getUTCMonth(), d = b.getUTCDate() - a.getUTCDate();
-    if (d < 0) { m--; d += lastDom(b.getUTCFullYear(), b.getUTCMonth() - 1); }   /* borrow the days of the month before */
+    if (d < 0) { m--; d += lastDom(b.getUTCFullYear(), b.getUTCMonth() - 1); if (d < 0) d = b.getUTCDate(); }   /* 31 Jan to 1 Mar: the month ends on 28 Feb, one day more */
+      /* borrow the days of the month before */
     if (m < 0) { y--; m += 12; }
     return { y: y, m: m, d: d };
   }

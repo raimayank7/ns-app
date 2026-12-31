@@ -57,9 +57,11 @@
     if (!A) return { from: '', to: '', lines: [], totals: {}, warnings: ['start'] };
     if (asOf < A) asOf = A;
     if (join && join > B) warn.push('joinlate');
-    var types = (I.types || TYPES).filter(function (t) { return t && String(t.name || '').trim(); });
-    var lines = types.map(function (t, i) {
-      var open = r2(n(t.open)), e = earned(t, I, A, B, asOf, join), tk = (I.taken || []).filter(function (x) { return +x.type === i; }).reduce(function (s, x) { return s + takenDays(x); }, 0);
+    /* a leave taken names its type by the place in the full list, so blank types are skipped without renumbering */
+    var types = (I.types || TYPES).map(function (t, at) { return { t: t, at: at }; }).filter(function (x) { return x.t && String(x.t.name || '').trim(); });
+    var lines = types.map(function (x0, i) {
+      var t = x0.t;
+      var open = r2(n(t.open)), e = earned(t, I, A, B, asOf, join), tk = (I.taken || []).filter(function (x) { return +x.type === x0.at; }).reduce(function (s, x) { return s + takenDays(x); }, 0);
       var bal = r2(open + e - tk), pos = Math.max(0, bal);
       var carry = blank(t.carryMax) ? pos : Math.min(pos, Math.max(0, n(t.carryMax)));
       var enc = I.leaving && t.encash ? pos : 0;

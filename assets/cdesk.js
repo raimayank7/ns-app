@@ -178,7 +178,7 @@
   function cname(id) { var c = clientById(id); return c ? c.name : '–'; }
   var NF = { all: false };
   function notices(body) {
-    var today = NS.today(), q = F.q.toLowerCase(), list = (D.notices || []).filter(function (n) { return (NF.all || K.noticeState(n, today) !== 'done') && (!q || (cname(n.cid) + ' ' + n.ref + ' ' + n.about).toLowerCase().indexOf(q) >= 0); })
+    var today = NS.today(), q = '', list = (D.notices || []).filter(function (n) { return (NF.all || K.noticeState(n, today) !== 'done') && (!q || (cname(n.cid) + ' ' + n.ref + ' ' + n.about).toLowerCase().indexOf(q) >= 0); })
       .sort(function (a, b) { return String(a.due || '9999').localeCompare(String(b.due || '9999')); });
     body.innerHTML = '<div class="cd-bar"><button type="button" class="btn primary sm" data-act="n-add"' + (D.clients.length ? '' : ' disabled') + '>' + esc(T('n_add')) + '</button>' +
       '<label class="cd-f"><input type="checkbox" data-nall' + (NF.all ? ' checked' : '') + '> ' + esc(T('n_all')) + '</label><span class="cd-sp"></span><button type="button" class="btn sm" data-act="xl-notices">' + esc(T('excel')) + '</button></div>' +
@@ -213,7 +213,7 @@
     dlg.showModal();
   }
   function dscs(body) {
-    var today = NS.today(), q = F.q.toLowerCase(), list = (D.dsc || []).filter(function (x) { return !q || (cname(x.cid) + ' ' + x.holder).toLowerCase().indexOf(q) >= 0; })
+    var today = NS.today(), q = '', list = (D.dsc || []).filter(function (x) { return !q || (cname(x.cid) + ' ' + x.holder).toLowerCase().indexOf(q) >= 0; })
       .sort(function (a, b) { return String(a.till || '9999').localeCompare(String(b.till || '9999')); });
     body.innerHTML = '<div class="cd-bar"><button type="button" class="btn primary sm" data-act="d-add"' + (D.clients.length ? '' : ' disabled') + '>' + esc(T('d_add')) + '</button><span class="cd-sp"></span><button type="button" class="btn sm" data-act="xl-dsc">' + esc(T('excel')) + '</button></div>' +
       (!D.clients.length ? '<div class="cd-empty"><p>' + esc(T('noclients')) + '</p></div>' : !list.length ? '<div class="cd-empty"><p>' + esc(T('d_none')) + '</p></div>' :

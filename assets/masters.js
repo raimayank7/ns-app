@@ -35,7 +35,7 @@
 
   /* ---------- which saved vouchers use a master (all businesses: masters are shared) ---------- */
   function usesParty(nm) { var k = key(nm); return C().doc.filter(function (d) { return d.type !== 'ob' && (key(d.buyer && d.buyer.name) === k || key(d.lender) === k || key(d.payer) === k); }).length; }
-  function usesItem(nm) { var k = key(nm); return C().doc.filter(function (d) { return (d.items || []).concat(d.lines || [], d.by || []).some(function (l) { return l && key(l.desc) === k; }); }).length; }
+  function usesItem(nm) { var k = key(nm); return C().doc.filter(function (d) { return (d.items || []).concat(d.lines || [], d.by || [], d.subs || [], d.out || []).some(function (l) { return l && key(l.desc) === k; }); }).length; }
   function usesHead(nm) { var k = key(nm); return C().doc.filter(function (d) { return key(d.cat) === k || key(d.head) === k || (d.lines || []).some(function (l) { return l && key(l.head) === k; }); }).length; }
   /* renaming changes the name on every saved voucher (one by one, so a stop half-way leaves each voucher whole) */
   function renameIn(test, change) {
@@ -43,7 +43,7 @@
     return L.reduce(function (p, d) { return p.then(function () { var x = JSON.parse(JSON.stringify(d)); change(x); return NSStore.put('doc', x); }); }, Promise.resolve()).then(function () { return L.length; });
   }
   function renameParty(a, b) { var k = key(a); return renameIn(function (d) { return key(d.buyer && d.buyer.name) === k || key(d.lender) === k || key(d.payer) === k; }, function (d) { if (d.buyer && key(d.buyer.name) === k) d.buyer.name = b; if (key(d.lender) === k) d.lender = b; if (key(d.payer) === k) d.payer = b; }); }
-  function renameItem(a, b) { var k = key(a); return renameIn(function (d) { return (d.items || []).concat(d.lines || [], d.by || []).some(function (l) { return l && key(l.desc) === k; }); }, function (d) { ['items', 'lines', 'by'].forEach(function (f) { (d[f] || []).forEach(function (l) { if (l && key(l.desc) === k) l.desc = b; }); }); }); }
+  function renameItem(a, b) { var k = key(a); return renameIn(function (d) { return (d.items || []).concat(d.lines || [], d.by || [], d.subs || [], d.out || []).some(function (l) { return l && key(l.desc) === k; }); }, function (d) { if (d.out && key(d.out.desc) === k) d.out.desc = b; ['items', 'lines', 'by', 'subs'].forEach(function (f) { (d[f] || []).forEach(function (l) { if (l && key(l.desc) === k) l.desc = b; }); }); }); }
   function renameHead(a, b) { var k = key(a); return renameIn(function (d) { return key(d.cat) === k || key(d.head) === k || (d.lines || []).some(function (l) { return l && key(l.head) === k; }); }, function (d) { if (key(d.cat) === k) d.cat = b; if (key(d.head) === k) d.head = b; (d.lines || []).forEach(function (l) { if (l && key(l.head) === k) l.head = b; }); }); }
 
   /* ---------- the standard groups (as in Tally), with where NSBiz keeps each ---------- */
