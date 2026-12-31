@@ -37,6 +37,7 @@
     return NSStore.list('doc').then(function (L) { var o = {}; L.filter(function (d) { return String(d.seller && d.seller.name || '').trim().toLowerCase() === biz; }).forEach(function (d) { o[d.type + '|' + String(d.no || '').toUpperCase()] = 1; if (d.gw && d.gw.id) o['gw|' + d.gw.id] = 1; if (d.gw && d.gw.utr && d.type === 'exp') o['gwfee|' + d.gw.utr] = 1; }); o._docs = L; return o; });
   }
   function seller() { var b = A.biz() || {}; return JSON.parse(JSON.stringify(b)); }
+  function r2(n) { return Math.round((+n + Number.EPSILON) * 100) / 100; }
 
   /* ---------- screens ---------- */
   function html(arg) {
