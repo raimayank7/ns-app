@@ -43,13 +43,13 @@
       ['garment', 'nav.garment', { ic: ['t-garment'] }], ['jewellery', 'nav.jewellery', { ic: ['t-jewellery'] }], ['mandi', 'nav.mandi', { ic: ['t-mandi'] }],
       ['petrol', 'nav.petrol', { ic: ['t-petrol'] }], ['marketplace', 'nav.marketplace', { ic: ['t-marketplace'] }]]],
     ['staff', [['sman', 'app.b2sman', { sec: ['b2sman'] }], ['salary', 'nav.salary', { sec: ['stf'], ic: ['d-salary-slip'], href: ['#stf'] }]]],
-    ['learn', [['lrn', 'fr.f_lrn', { ic: ['t-calc', 't-file', 't-compare', 't-learn'] }], ['packs', 'pk.title', { sec: ['packs'] }], ['caview', 'nav.ca', { sec: ['cacom'], ic: ['t-ca'] }], ['pro', 'fr.f_pro', { ic: ['t-cma', 't-audit', 't-itr', 't-roc', 't-advocate', 't-drafts'] }]]]
+    ['learn', [['lrn', 'fr.f_lrn', { ic: ['t-calc', 't-file', 't-compare', 't-learn'] }], ['office', 'fr.f_office', { sec: ['hrl'], ic: ['t-hr', 't-clients', 't-expiry', 't-cleaner'] }], ['packs', 'pk.title', { sec: ['packs'] }], ['caview', 'nav.ca', { sec: ['cacom'], ic: ['t-ca'] }], ['pro', 'fr.f_pro', { ic: ['t-cma', 't-audit', 't-itr', 't-roc', 't-advocate', 't-drafts'] }]]]
   ];
   var FEAT = {}; CAT.forEach(function (g) { g[1].forEach(function (f) { FEAT[f[0]] = f; }); });
 
   /* ---------- what each business gets ON at the start (owner's idea: only what the business needs) ---------- */
   var KINDS = ['shop', 'whole', 'mfg', 'svc', 'resto', 'pharma', 'trans', 'contr', 'school', 'trust', 'salon', 'clinic', 'dairy', 'hotel', 'rent', 'garage', 'jewel', 'garment', 'petrol', 'mandi', 'online', 'other'];
-  var BASE = ['buy', 'books', 'reports', 'itx', 'lrn', 'packs', 'inv', 'batch', 'billwise'];   /* batch, billwise: on for everyone, they only change entry screens (ERP C-9) */   /* inv: items with quantity in vouchers (ERP C-9; off = accounting mode) */
+  var BASE = ['buy', 'books', 'reports', 'itx', 'lrn', 'office', 'packs', 'inv', 'batch', 'billwise'];   /* batch, billwise: on for everyone, they only change entry screens (ERP C-9) */   /* inv: items with quantity in vouchers (ERP C-9; off = accounting mode) */
   var REC = {
     shop: ['stock', 'barcode', 'khata', 'chq', 'pos', 'share'],
     whole: ['orders', 'stock', 'godown', 'chq', 'bankreco', 'grp', 'sman', 'einv', 'msme', 'share'],
