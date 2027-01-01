@@ -146,8 +146,60 @@
     (D.dsc || []).forEach(function (x) { var s = dscState(x, today); if (s === 'gone') o.dGone++; else if (s === 'soon') o.dSoon++; });
     return o;
   }
+  /* ---------- the NSBiz Helper portal reader: a reading r { url, portal, title, at, proof, ids {gstin,pan,tan}, filings [{form, per, fy,
+     p {y, m (1-12), q, fy}, date, status, arn, filed}], notices [{ref, about, issued, due}], ledgers [{kind, bal {igst,cgst,sgst,cess,total}}] } ---------- */
+  /* the client a reading is about: same GSTIN, else same PAN (also the PAN inside a client's GSTIN), else same TAN */
+  function matchClient(D, ids) {
+    ids = ids || {}; var g = ids.gstin || [], p = ids.pan || [], t = ids.tan || [], live = D.clients.filter(function (c) { return !c.off; });
+    for (var i = 0; i < g.length; i++) for (var j = 0; j < live.length; j++) if (live[j].gstin && live[j].gstin.toUpperCase() === g[i]) return live[j];
+    for (i = 0; i < p.length; i++) for (j = 0; j < live.length; j++) { var c = live[j]; if ((c.pan && c.pan.toUpperCase() === p[i]) || (c.gstin && c.gstin.toUpperCase().slice(2, 12) === p[i])) return c; }
+    for (i = 0; i < t.length; i++) for (j = 0; j < live.length; j++) if (live[j].tan && live[j].tan.toUpperCase() === t[i]) return live[j];
+    return null;
+  }
+  /* which board items a return filed on the portal stands for (codes of gstcal.js) */
+  var FORMCODE = { 'GSTR-1': ['gstr1', 'gstr1q', 'iff'], 'IFF': ['iff', 'gstr1q'], 'GSTR-3B': ['gstr3b', 'gstr3bq'], 'CMP-08': ['cmp08'], 'GSTR-7': ['gstr7'], 'GSTR-8': ['gstr8'],
+                   'GSTR-9': ['gstr9'], 'GSTR-4': ['gstr4'], 'PMT-06': ['pmt06'] };
+  /* the calendar month (y, m 0-11) in which that return was due: the month after its period; GSTR-9 in December and GSTR-4 in
+     June after the financial year */
+  function dueMonth(f) {
+    var p = f.p; if (!p || !p.y) return null;
+    var fy = p.fy || (p.m <= 3 ? p.y - 1 : p.y);
+    if (f.form === 'GSTR-9') return { y: fy + 1, m: 11 };
+    if (f.form === 'GSTR-4') return { y: fy + 1, m: 5 };
+    return { y: p.y, m: p.m };   /* p.m is 1-12, so as a 0-11 month it is already the month after */
+  }
+  /* what adding reading r to client c would do (nothing is changed here): returns marked filed, notices new to Client Desk,
+     ledger balances, and the returns that are not on c's board (another kind of return, or not set up for c) */
+  function portalPlan(D, c, r, dueIn) {
+    var out = { filed: [], already: [], other: [], notices: [], known: [], ledgers: (r.ledgers || []).slice() };
+    (r.filings || []).forEach(function (f) {
+      if (!f.filed) { out.other.push({ f: f, why: 'notfiled' }); return; }
+      var codes = FORMCODE[f.form], dm = dueMonth(f);
+      if (!codes || !dm) { out.other.push({ f: f, why: 'notboard' }); return; }
+      var hit = dueFor(c, dm.y, dm.m, dueIn).filter(function (e) { return codes.indexOf(e.code) >= 0; })[0];
+      if (!hit) { out.other.push({ f: f, why: 'notboard' }); return; }
+      var cur = D.st[hit.key];
+      if (cur && cur.s === 'filed' && (cur.arn || '') === (f.arn || '')) out.already.push({ key: hit.key, item: hit, f: f });
+      else out.filed.push({ key: hit.key, item: hit, f: f });
+    });
+    var have = {}; (D.notices || []).forEach(function (n) { if (n.cid === c.id) have[String(n.ref).toUpperCase()] = n; });
+    (r.notices || []).forEach(function (n) { if (have[String(n.ref).toUpperCase()]) out.known.push(n); else out.notices.push(n); });
+    return out;
+  }
+  /* do it: board items filed (with ARN and date), new notices in the register, ledger balances and the reading kept on the client */
+  function portalApply(D, c, r, plan, today) {
+    plan.filed.forEach(function (x) { D.st[x.key] = { s: 'filed', arn: x.f.arn || '', at: x.f.date || today, by: 'portal' }; });
+    D.notices = D.notices || [];
+    plan.notices.forEach(function (n) {
+      D.notices.push({ id: uid('n'), cid: c.id, portal: PORTALS.indexOf(r.portal) >= 0 ? r.portal : 'Other', ref: n.ref, about: n.about || '', issued: n.issued || '', due: n.due || '', status: 'open', replied: '', note: 'Read from the portal on ' + today, from: 'portal' });
+    });
+    if (plan.ledgers.length) { c.ledgers = c.ledgers || {}; plan.ledgers.forEach(function (l) { c.ledgers[l.kind] = Object.assign({}, l.bal, { at: today }); }); }
+    c.reads = (c.reads || []).concat([{ at: today, portal: r.portal || '', title: r.title || '', url: r.url || '', proof: r.proof || '', filed: plan.filed.length, notices: plan.notices.length, ledgers: plan.ledgers.length }]).slice(-30);
+    return { filed: plan.filed.length, notices: plan.notices.length, ledgers: plan.ledgers.length };
+  }
   var API = { DOCS: DOCS, blank: blank, uid: uid, ym: ym, profile: profile, customIn: customIn, dueFor: dueFor, status: status, step: step, overdue: overdue,
               counts: counts, docsOf: docsOf, tick: tick, feeOf: feeOf, feePeriod: feePeriod, billAll: billAll, waNo: waNo, waUrl: waUrl, TEXT: TEXT,
-              fromRows: fromRows, addMany: addMany, removeClient: removeClient, PORTALS: PORTALS, noticeState: noticeState, dscState: dscState, alerts: alerts, days: days };
+              fromRows: fromRows, addMany: addMany, removeClient: removeClient, PORTALS: PORTALS, noticeState: noticeState, dscState: dscState, alerts: alerts, days: days,
+              matchClient: matchClient, FORMCODE: FORMCODE, dueMonth: dueMonth, portalPlan: portalPlan, portalApply: portalApply };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.NSDesk = API;
 })(typeof window !== 'undefined' ? window : this);

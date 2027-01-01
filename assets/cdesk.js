@@ -38,6 +38,14 @@
     f_none: 'No fees to bill this month (set a fee on each client).', f_add: 'Add an entry', f_kind: 'Entry', k_bill: 'Fee billed', k_paid: 'Payment received',
     date: 'Date', note: 'Note', f_remind: 'Remind', f_entries: 'Entries', excel: 'Excel', print: 'Print', lh: 'On my letterhead', lh_title: 'Returns for {m}',
     otp_what: 'Which account?', otp_gst: 'GST', otp_it: 'Income-tax', otp_traces: 'TRACES', otp_epfo: 'EPFO', otp_mca: 'MCA',
+    t_portal: 'From the portals', tan: 'TAN',
+    p_intro: 'What the NSBiz Helper add-on read on the GST, income tax and TRACES websites while you were logged in. Check each reading, then add it to the client: returns filed get their ARN on the board, new notices go to Notices, ledger balances are kept on the client.',
+    p_noaddon: 'Add the NSBiz Helper browser add-on and switch on "Help on government websites" in its window. Then open a portal page (returns filed, notices, cash or credit ledger) and press "Read this page for Client Desk" on the NSBiz Helper panel.',
+    p_none: 'Nothing waiting. On a portal page, press "Read this page for Client Desk" on the NSBiz Helper panel.',
+    p_read: 'Read on {d}', p_for: 'For client', p_pick: 'Choose the client', p_found: 'Found on the page: {w}', p_add: 'Add to {n}', p_aside: 'Set aside',
+    p_filed: 'Mark filed on the board', p_already: 'Already filed on the board', p_other: 'Not on this client\'s board', p_notfiled: 'Not filed', p_notices: 'New notices', p_noname: 'Return (no name on the portal)', p_invalid: 'Filed, but tax not paid or short paid', p_known: 'Notices already in Client Desk',
+    p_ledgers: 'Ledger balances', p_tables: 'Other tables on the page', p_excel: 'Excel of this reading', p_done: 'Added: {f} returns filed, {n} notices, {l} ledger balances.', p_proof: 'Page saved as proof', p_nothing: 'Nothing new to add for this client.',
+    l_cash: 'Cash ledger', l_credit: 'Credit ledger', l_liability: 'Liability ledger', l_ledger: 'Ledger',
     filedate: 'Filed on', arn: 'ARN or acknowledgement (optional)', search: 'Find a client'
   };
   function T(k, v) { var key = 'cd.' + k, s = NS.t(key, v); if (s && s !== key) return s; s = W[k] || k; if (v) Object.keys(v).forEach(function (x) { s = s.split('{' + x + '}').join(v[x]); }); return s; }
@@ -60,16 +68,16 @@
 
   /* ---------- the frame: tabs, month, filters ---------- */
   function render() {
-    var tabs = ['board', 'docs', 'fees', 'notices', 'dsc', 'clients'];
+    var tabs = ['board', 'docs', 'fees', 'notices', 'dsc', 'portal', 'clients'];
     box.innerHTML =
       '<div class="cd-tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" class="btn' + (t === tab ? ' primary' : '') + '" aria-selected="' + (t === tab) + '" data-tab="' + t + '">' + esc(T('t_' + t)) + '</button>'; }).join('') + '</div>' +
-      (tab === 'clients' || tab === 'notices' || tab === 'dsc' ? '' : '<div class="cd-bar">' +
+      (tab === 'clients' || tab === 'notices' || tab === 'dsc' || tab === 'portal' ? '' : '<div class="cd-bar">' +
         '<button type="button" class="btn sm" data-mon="-1" aria-label="' + esc(T('prev')) + '">‹</button><b class="cd-mon">' + esc(monName()) + '</b><button type="button" class="btn sm" data-mon="1" aria-label="' + esc(T('next')) + '">›</button>' +
         (D.staff.length ? '<label class="cd-f">' + esc(T('staff')) + ' <select data-f="staff"><option value="">' + esc(T('all')) + '</option>' + D.staff.map(function (s) { return '<option' + (F.staff === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></label>' : '') +
         '<label class="cd-f cd-q"><span class="sr">' + esc(T('search')) + '</span><input type="search" data-f="q" placeholder="' + esc(T('search')) + '" value="' + esc(F.q) + '"></label></div>') +
       '<div class="cd-body"></div>';
     var body = $('.cd-body', box);
-    if (tab === 'board') board(body); else if (tab === 'docs') docs(body); else if (tab === 'fees') fees(body); else if (tab === 'notices') notices(body); else if (tab === 'dsc') dscs(body); else clients(body);
+    if (tab === 'board') board(body); else if (tab === 'docs') docs(body); else if (tab === 'fees') fees(body); else if (tab === 'notices') notices(body); else if (tab === 'dsc') dscs(body); else if (tab === 'portal') portal(body); else clients(body);
   }
   function chips(c) {
     return '<div class="cd-chips">' + [['due', ''], ['filed', 'ok'], ['ready', 'ready'], ['wait', 'wait'], ['late', 'late']].map(function (x) {
@@ -164,6 +172,65 @@
       dlg.remove();
     });
     dlg.showModal();
+  }
+
+  /* ---------- From the portals: readings of the NSBiz Helper add-on (Phase 3 portal reader) ---------- */
+  var PR = { list: null, pick: {}, err: '' };
+  function addonOn() { return !!(NS.addonAny && NS.addonAny()); }
+  function AO() { return NS.addonAny(); }
+  function loadReads() {
+    if (!addonOn()) { PR.list = []; return Promise.resolve(); }
+    return AO().call('portalReads').then(function (l) { PR.list = (l || []).slice().reverse(); }, function (e) { PR.list = []; PR.err = String(e && e.message || e); });
+  }
+  function money(v) { return Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function readCard(r) {
+    var c = PR.pick[r.id] ? clientById(PR.pick[r.id]) : K.matchClient(D, r.ids), who = [].concat(r.ids.gstin || [], r.ids.pan || [], r.ids.tan || []).slice(0, 4);
+    var h = '<div class="cd-doc cd-read" data-read="' + esc(r.id) + '"><div class="cd-doc-h"><b>' + esc(r.portal || '') + '</b><span class="soft">' + esc(T('p_read', { d: new Date(r.at).toLocaleString('en-IN') })) + '</span>' +
+      (r.proof ? '<span class="cd-chip ok">' + esc(T('p_proof')) + '</span>' : '') + '</div>' +
+      '<p class="soft cd-rt">' + esc(r.title || r.url || '') + '</p>' + (who.length ? '<p class="soft">' + esc(T('p_found', { w: who.join(', ') })) + '</p>' : '') +
+      '<label class="cd-f">' + esc(T('p_for')) + ' <select data-rpick="' + esc(r.id) + '"><option value="">' + esc(T('p_pick')) + '</option>' +
+      D.clients.filter(function (x) { return !x.off; }).sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (x) { return '<option value="' + x.id + '"' + (c && c.id === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label>';
+    if (c) {
+      var pl = K.portalPlan(D, c, r, dueIn), li = function (t, list) { return list.length ? '<h4>' + esc(t) + '</h4><ul class="cd-hist">' + list.join('') + '</ul>' : ''; };
+      var nm = function (f) { return (f.form || T('p_noname')) + ' ' + (f.per || '') + (f.fy ? ' ' + f.fy : ''); };
+      var fl = function (x) { var f = x.f || x; return '<li>' + esc(nm(f)) + (f.date ? ' · ' + esc(NS.fmtDate(f.date)) : '') + (f.arn ? ' · ARN <span class="mono">' + esc(f.arn) + '</span>' : '') + (f.invalid ? ' · <b class="cd-err">' + esc(f.status || T('p_invalid')) + '</b>' : '') + '</li>'; };
+      h += li(T('p_filed'), pl.filed.map(fl)) + li(T('p_already'), pl.already.map(fl)) +
+        li(T('p_notices'), pl.notices.map(function (n) { return '<li><span class="mono">' + esc(n.ref) + '</span>' + (n.about ? ' · ' + esc(n.about) : '') + (n.due ? ' · ' + esc(T('n_due')) + ' ' + esc(NS.fmtDate(n.due)) : '') + '</li>'; })) +
+        li(T('p_known'), pl.known.map(function (n) { return '<li><span class="mono">' + esc(n.ref) + '</span></li>'; })) +
+        li(T('p_ledgers'), pl.ledgers.map(function (l) { return '<li>' + esc(T('l_' + l.kind)) + ': IGST ' + money(l.bal.igst) + ' · CGST ' + money(l.bal.cgst) + ' · SGST ' + money(l.bal.sgst) + ' · Cess ' + money(l.bal.cess) + ' · <b>' + money(l.bal.total) + '</b></li>'; })) +
+        li(T('p_other'), pl.other.map(function (x) { return '<li>' + esc(nm(x.f)) + (x.f.arn ? ' · ARN <span class="mono">' + esc(x.f.arn) + '</span>' : '') + ' · ' + esc(x.why === 'notfiled' ? (x.f.status || T('p_notfiled')) : T('p_other')) + '</li>'; }));
+      var any = pl.filed.length + pl.notices.length + pl.ledgers.length;
+      if (!any) h += '<p class="soft">' + esc(T('p_nothing')) + '</p>';
+    }
+    if ((r.tables || []).length) h += '<p class="soft">' + esc(T('p_tables')) + ': ' + r.tables.length + '</p>';
+    h += '<div class="btns">' + (c ? '<button type="button" class="btn primary sm" data-radd="' + esc(r.id) + '">' + esc(T('p_add', { n: c.name })) + '</button>' : '') +
+      '<button type="button" class="btn sm" data-rxl="' + esc(r.id) + '">' + esc(T('p_excel')) + '</button><button type="button" class="btn sm" data-raside="' + esc(r.id) + '">' + esc(T('p_aside')) + '</button></div></div>';
+    return h;
+  }
+  function portal(body) {
+    if (!addonOn()) { body.innerHTML = '<div class="cd-empty"><p>' + esc(T('p_noaddon')) + '</p></div>'; return; }
+    if (PR.list === null) { body.innerHTML = '<p class="soft">…</p>'; loadReads().then(render); return; }
+    body.innerHTML = '<p class="soft">' + esc(T('p_intro')) + '</p>' + (PR.err ? '<p class="cd-err">' + esc(PR.err) + '</p>' : '') +
+      (PR.list.length ? '<div class="cd-docs">' + PR.list.map(readCard).join('') + '</div>' : '<div class="cd-empty"><p>' + esc(T('p_none')) + '</p></div>');
+  }
+  function readOf(id) { return (PR.list || []).filter(function (x) { return x.id === id; })[0]; }
+  function readDone(id) { return AO().call('portalReadDone', { id: id }).then(function () { PR.list = PR.list.filter(function (x) { return x.id !== id; }); render(); }); }
+  function readAdd(id) {
+    var r = readOf(id); if (!r) return;
+    var c = PR.pick[id] ? clientById(PR.pick[id]) : K.matchClient(D, r.ids); if (!c) return;
+    var res = K.portalApply(D, c, r, K.portalPlan(D, c, r, dueIn), NS.today());
+    save(T('p_done', { f: res.filed, n: res.notices, l: res.ledgers }));
+    readDone(id);
+  }
+  function readExcel(id) {
+    var r = readOf(id); if (!r) return;
+    var sh = [];
+    if (r.filings.length) sh.push(['Returns', [['Return', 'Period', 'Financial year', 'Date of filing', 'Status', 'ARN']].concat(r.filings.map(function (f) { return [f.form, f.per, f.fy, f.date, f.status, f.arn]; }))]);
+    if (r.notices.length) sh.push(['Notices', [['Reference', 'About', 'Issued on', 'Reply by']].concat(r.notices.map(function (n) { return [n.ref, n.about, n.issued, n.due]; }))]);
+    if (r.ledgers.length) sh.push(['Ledgers', [['Ledger', 'IGST', 'CGST', 'SGST', 'Cess', 'Total']].concat(r.ledgers.map(function (l) { return [T('l_' + l.kind), l.bal.igst || 0, l.bal.cgst || 0, l.bal.sgst || 0, l.bal.cess || 0, l.bal.total || 0]; }))]);
+    (r.tables || []).forEach(function (t, i) { sh.push([('Table ' + (i + 1) + ' ' + (t.caption || '')).slice(0, 31), [t.heads].concat(t.rows)]); });
+    if (!sh.length) sh.push(['Reading', [['Page', r.title || ''], ['Address', r.url || '']]]);
+    NS.loadLazy(['xlsx.js']).then(function () { NS.saveFile(NS.xlsx.write(sh), 'portal-reading-' + new Date(r.at).toISOString().slice(0, 10) + '.xlsx'); });
   }
 
   /* ---------- notices and DSC (Phase 3: kept here by hand now; the NSBiz Helper can fill them from the portals later) ---------- */
@@ -264,6 +331,7 @@
       '<label>' + esc(T('name')) + ' <input name="name" required value="' + esc(c.name) + '"></label>' +
       '<label>' + esc(T('gstin')) + ' <input name="gstin" class="mono" maxlength="15" value="' + esc(c.gstin || '') + '"></label>' +
       '<label>' + esc(T('pan')) + ' <input name="pan" class="mono" maxlength="10" value="' + esc(c.pan || '') + '"></label>' +
+      '<label>' + esc(T('tan')) + ' <input name="tan" class="mono" maxlength="10" value="' + esc(c.tan || '') + '"></label>' +
       '<label>' + esc(T('mobile')) + ' <input name="mobile" type="tel" value="' + esc(c.mobile || '') + '"></label>' +
       '<label>' + esc(T('email')) + ' <input name="email" type="email" value="' + esc(c.email || '') + '"></label>' +
       '<label>' + esc(T('owner')) + ' <select name="owner"><option value="">-</option>' + D.staff.map(function (s) { return '<option' + (c.owner === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></label>' +
@@ -283,7 +351,7 @@
       if (!String(fd.get('name') || '').trim()) { e.preventDefault(); err.textContent = T('need_name'); return; }
       if (g && !chk.ok) { e.preventDefault(); err.textContent = T('bad_gstin', { m: chk.msg }); return; }
       var wn = fd.getAll('wn'), we = fd.getAll('we'), wd = fd.getAll('wd'), wm = fd.getAll('wm'), wi = fd.getAll('wi');
-      Object.assign(c, { name: String(fd.get('name')).trim(), gstin: g, state: g ? g.slice(0, 2) : (c.state || ''), pan: String(fd.get('pan') || '').toUpperCase().trim() || (g ? g.slice(2, 12) : ''),
+      Object.assign(c, { name: String(fd.get('name')).trim(), gstin: g, state: g ? g.slice(0, 2) : (c.state || ''), pan: String(fd.get('pan') || '').toUpperCase().trim() || (g ? g.slice(2, 12) : ''), tan: String(fd.get('tan') || '').toUpperCase().trim(),
         mobile: String(fd.get('mobile') || '').trim(), email: String(fd.get('email') || '').trim(), owner: String(fd.get('owner') || ''), gst: fd.get('gst'),
         tds: !!fd.get('tds'), adv: !!fd.get('adv'), annual: !!fd.get('annual'), g7: !!fd.get('g7'),
         fee: { amt: Math.round((+fd.get('fee') || 0) * 100) / 100, every: fd.get('fevery') },
@@ -348,6 +416,9 @@
       var b = e.target.closest('button,[data-tab]'); if (!b) return;
       var a;
       if ((a = b.getAttribute('data-tab'))) { tab = a; render(); return; }
+      if ((a = b.getAttribute('data-radd'))) { readAdd(a); return; }
+      if ((a = b.getAttribute('data-raside'))) { readDone(a); return; }
+      if ((a = b.getAttribute('data-rxl'))) { readExcel(a); return; }
       if ((a = b.getAttribute('data-nmark'))) { var nn = D.notices.filter(function (x) { return x.id === a; })[0]; if (nn) { nn.status = 'replied'; nn.replied = NS.today(); save(); render(); } return; }
       if ((a = b.getAttribute('data-nedit'))) { noticeForm(D.notices.filter(function (x) { return x.id === a; })[0]); return; }
       if ((a = b.getAttribute('data-dedit'))) { dscForm(D.dsc.filter(function (x) { return x.id === a; })[0]); return; }
@@ -386,6 +457,7 @@
     box.addEventListener('change', function (e) {
       var t = e.target, f = t.getAttribute('data-f');
       if (f && f !== 'q') { F[f] = t.value; render(); return; }
+      if (t.hasAttribute('data-rpick')) { PR.pick[t.getAttribute('data-rpick')] = t.value; render(); return; }
       if (t.hasAttribute('data-nall')) { NF.all = t.checked; render(); return; }
       if (t.hasAttribute('data-got')) { K.tick(D, t.getAttribute('data-got'), mk(), t.value, t.checked); save(); render(); return; }
       if (t.hasAttribute('data-me')) { me = t.value.trim(); try { localStorage.setItem('ns-cdesk-me', me); } catch (er) {} return; }
@@ -408,6 +480,10 @@
       if (m && m.v) D = Object.assign(K.blank(), m);
       if (!me) return NSStore.list('biz').then(function (bs) { if (bs && bs[0] && bs[0].name) me = bs[0].name; });
     }).then(render).catch(function () {});
+    /* #portal (the add-on opens #portal/<stamp> after sending a reading): that tab, read again */
+    function hash() { if (/^#portal/.test(location.hash)) { tab = 'portal'; PR.list = null; render(); } }
+    window.addEventListener('hashchange', hash); hash();
+    document.addEventListener('ns-addon', function () { if (tab === 'portal') { PR.list = null; render(); } });
     document.addEventListener('ns-data', function () { NSStore.meta('cdesk').then(function (m) { if (m && m.v) { D = Object.assign(K.blank(), m); render(); } }); });
   }
   NS.cdesk = { data: function () { return D; } };

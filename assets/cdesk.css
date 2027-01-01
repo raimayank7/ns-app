@@ -76,3 +76,6 @@ dialog.cd-seq{max-width:min(520px,94vw);width:100%;border:1px solid var(--line);
 .cd-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12.5px;white-space:nowrap;border:1px solid currentColor}
 .cd-badge.b-late,.cd-badge.b-gone{color:#b91c1c}.cd-badge.b-soon{color:#b45309}.cd-badge.b-open,.cd-badge.b-ok{color:#0f766e}.cd-badge.b-done{color:#64748b}
 html[data-theme=dark] .cd-badge.b-late,html[data-theme=dark] .cd-badge.b-gone{color:#fca5a5}html[data-theme=dark] .cd-badge.b-soon{color:#fcd34d}html[data-theme=dark] .cd-badge.b-open,html[data-theme=dark] .cd-badge.b-ok{color:#5eead4}
+
+/* From the portals (NSBiz Helper portal reader) */
+.cd-read h4{margin:.6em 0 .2em;font-size:13px}.cd-read .cd-rt{margin:.2em 0;overflow-wrap:anywhere}.cd-read .cd-f{margin:.4em 0}.cd-read .btns{margin-top:.6em}
