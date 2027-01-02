@@ -116,7 +116,7 @@
   }
   function addGears() {
     var pane = $('[data-pane]');
-    if (pane && !/^#config/.test(location.hash)) $$('.pane-hd', pane).slice(0, 1).forEach(function (h) { if (!$('[data-cfgear]', h)) h.insertAdjacentHTML('beforeend', gearBtn('data-cfgear')); });
+    if (pane && !/^#(config|do\/(promo|sponsor|web|page|help|guides)\b)/.test(location.hash)) $$('.pane-hd', pane).slice(0, 1).forEach(function (h) { if (!$('[data-cfgear]', h)) h.insertAdjacentHTML('beforeend', gearBtn('data-cfgear')); });
     $$('dialog[open] [data-form-title]').forEach(function (t) {
       var F = A.vh && A.vh().cur(); if (!F || formVt(F) < 0) return;
       var hd = t.parentNode; if (hd && !$('[data-cfform]', hd)) t.insertAdjacentHTML('afterend', gearBtn('data-cfform'));
